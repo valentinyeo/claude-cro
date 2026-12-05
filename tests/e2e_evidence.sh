@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# G7: evidence skill tests pass, the database validates, and it holds 25+ records,
+# G7: the evidence database validates and holds 25+ records,
 # each with an http(s) source_url and a verification status.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PY="${CRO_TEST_PY:-$HOME/.claude/skills/cro/.venv/bin/python}"
-bash "$ROOT/tests/run_skill_tests.sh" skills/cro-research/tests EVIDENCE-UNIT >/dev/null
 "$PY" "$ROOT/skills/cro/scripts/evidence.py" validate >/dev/null
 "$PY" - "$ROOT/skills/cro/evidence/tests" <<'EOF'
 import json, sys, pathlib

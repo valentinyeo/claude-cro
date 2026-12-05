@@ -141,8 +141,8 @@ prevents partial JSON, not concurrent claim races.
 ## Catalog, legacy and bias
 
 `export-md` regenerates `CATALOG.md`, grouped by page type and sorted by ID.
-The JSON files are the source of truth. The legacy `proven-tests-*.md` files have
-no source URLs: they are **unverified idea lists**, not migrated evidence.
+The JSON files under `tests/` are the source of truth. Nothing in this folder is
+an unverified idea list: every record carries a source URL and a verification status.
 
 Published wins are heavily overrepresented. Seek losses and null results on
 every research run. The initial seed deliberately includes three observed losses

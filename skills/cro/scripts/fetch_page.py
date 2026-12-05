@@ -111,13 +111,18 @@ def validate_url(url: str) -> str:
     Validate and normalize the URL. Ensures scheme is http or https.
 
     Returns the normalized URL.
-    Raises ValueError for invalid URLs.
+    Raises ValueError for invalid URLs and for any non-http(s) scheme.
     """
     if not url:
         raise ValueError("URL cannot be empty")
 
-    # Add scheme if missing
+    # Add the scheme if it is missing. A bare host may carry a port
+    # ("example.com:8080/pricing"); anything else that looks like a scheme
+    # (file:, ftp:, gopher:, javascript:, data:) is refused before it is prefixed.
     if not url.startswith(("http://", "https://")):
+        scheme = re.match(r"^([A-Za-z][A-Za-z0-9+.-]*):", url)
+        if scheme and not re.match(r"^[A-Za-z0-9.-]+:\d+(?:[/?#]|$)", url):
+            raise ValueError(f"Unsupported scheme: {scheme.group(1)}. Only http and https are allowed.")
         url = "https://" + url
 
     parsed = urlparse(url)

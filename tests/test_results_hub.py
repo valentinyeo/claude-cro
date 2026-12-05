@@ -1,10 +1,13 @@
-"""results_hub.py builds one page with every run in the same format, an index and the experiments."""
+"""results_hub.py builds one page with every run in the same format, an index and the experiments.
+It also builds the public teardown: no run-folder links, tagged book-a-call lines, and a
+leak scan that refuses to write a page carrying anything private."""
 import importlib.util
 import json
 import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("results_hub", os.path.join(HERE, "..", "skills", "cro", "scripts", "results_hub.py"))
@@ -20,7 +23,7 @@ class ResultsHubTest(unittest.TestCase):
             "title": "example.com: CRO results",
             "overall": {"result": "Measure first.", "next": "Say yes to E1."},
             "audit": {"result": "61/100 <weak trust>", "found": ["No analytics"]},
-            "message_test": {"result": "Did not finish.", "status": "failed"},
+            "tracking": {"result": "Did not finish.", "status": "failed"},
         }))
         (self.W / "experiments.json").write_text(json.dumps([{
             "id": "E1", "title": "Count bookings", "priority": "Critical", "method": "Setup",
@@ -34,13 +37,13 @@ class ResultsHubTest(unittest.TestCase):
     def test_every_run_same_sections_index_and_experiments(self):
         html = rh.build(self.W)
         self.assertIn("<title>example.com: CRO results</title>", html)
-        for anchor in ("id='audit'", "id='message_test'", "id='E1'", "href='#audit'", "href='#experiments'"):
+        for anchor in ("id='audit'", "id='tracking'", "id='E1'", "href='#audit'", "href='#experiments'"):
             self.assertIn(anchor, html)
         self.assertIn("Because nothing is measured", html)
         self.assertIn("status failed", html)
         self.assertIn("<p class='date'>2 results", html)
         # runs with neither files nor notes are left out
-        self.assertNotIn("id='synthetic'", html)
+        self.assertNotIn("id='skeptic'", html)
         # notes are escaped, never injected
         self.assertIn("&lt;weak trust&gt;", html)
         self.assertNotIn("<weak trust>", html)
@@ -55,6 +58,7 @@ class ResultsHubTest(unittest.TestCase):
         n = json.loads((self.W / "results-notes.json").read_text(encoding="utf-8"))
         n["tracking"] = {"result": "none"}
         n["personas"] = {"result": "1 of 2", "score": [5, "1 of 2 reached booking"]}
+        n["skeptic"] = {"result": "checked"}
         n["verify"] = ["Rescore before and after"]
         (self.W / "results-notes.json").write_text(json.dumps(n))
         html = rh.build(self.W)
@@ -64,12 +68,13 @@ class ResultsHubTest(unittest.TestCase):
         self.assertIn("home: LCP 3.0 s", html)     # listed under To reach 10/10
         self.assertIn("5/10", html)                # notes override
         self.assertIn("id='verify'", html)
-        self.assertIn("no score", html)            # message test measures our work, not the page
+        self.assertIn("no score", html)            # the skeptic review measures our work, not the page
 
     def test_book_a_call_line_default_override_and_off(self):
         html = rh.build(self.W)
         self.assertIn("id='cta'", html)
-        self.assertIn("<a href='https://cal.com/valentinyeo/teardown'>Book a free 20-minute teardown</a>", html)
+        self.assertIn("<a href='https://cal.com/valentinyeo/teardown?src=claude-cro-footer&amp;"
+                      "metadata[src]=claude-cro-footer'>Book a free 20-minute teardown</a>", html)
         n = json.loads((self.W / "results-notes.json").read_text(encoding="utf-8"))
         n["cta"] = "Questions? Call Acme Agency: https://acme.example/call"
         (self.W / "results-notes.json").write_text(json.dumps(n))
@@ -170,13 +175,6 @@ class ResultsHubTest(unittest.TestCase):
         (self.W / "findings").mkdir()
         (self.W / "findings/performance.md").write_text("Status: complete", encoding="utf-8")
         self.assertIn("href='findings/performance.md'", rh.build(self.W))
-        wf = self.W / "wireframe"
-        (wf / "renders").mkdir(parents=True)
-        (wf / "after.html").write_text("<h1>Proposed</h1>", encoding="utf-8")
-        html = rh.build(self.W, wf)
-        self.assertIn("href='wireframe/after.html'", html)
-        self.assertNotIn("before.html", html)
-        self.assertNotIn("DESIGN-NOTES.md", html)
 
     def test_persona_fixes_only_claim_nothing_left_for_a_clean_perfect_score(self):
         notes = json.loads((self.W / "results-notes.json").read_text(encoding="utf-8"))
@@ -204,6 +202,109 @@ class ResultsHubTest(unittest.TestCase):
         html = rh.build(self.W)
         self.assertTrue(html.startswith("<!doctype html>"))
         self.assertIn("</main></body></html>", html)
+
+
+class PublicTeardownTest(unittest.TestCase):
+    """The shareable version: no local links, tagged calls to action, and leak-free or nothing."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.W = Path(self.tmp.name)
+        (self.W / "results-notes.json").write_text(json.dumps({
+            "title": "example.com: CRO results",
+            "audit": {"result": "61/100", "found": ["No analytics"]},
+        }))
+        self.page = self.W / "pages/home"
+        self.page.mkdir(parents=True)
+        (self.page / "speed.json").write_text(json.dumps({"lab": {"LCP": "3.0 s"}}), encoding="utf-8")
+        (self.W / "findings").mkdir()
+        (self.W / "findings/performance.md").write_text("Status: complete", encoding="utf-8")
+        (self.W / "FULL-AUDIT.md").write_text("**CRO Health Score:** 61/100 (Moderate)\n", encoding="utf-8")
+        (self.W / "readiness.txt").write_text("Verdict: LIMITED\n", encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_public_teardown_strips_every_run_folder_link(self):
+        internal = rh.build(self.W)
+        for link in ("href='pages/home/speed.json'", "href='findings/performance.md'", "href='FULL-AUDIT.md'"):
+            self.assertIn(link, internal)
+        public = rh.build(self.W, public_teardown=True)
+        for leaked in (".md'", ".json'", ".txt'"):
+            self.assertNotIn(leaked, public)
+        self.assertIn("id='audit'", public)
+        self.assertIn("id='speed'", public)
+
+    def test_public_teardown_carries_all_three_tagged_attribution_slots(self):
+        html = rh.build(self.W, public_teardown=True)
+        for slot in ("readiness", "critical", "footer"):
+            with self.subTest(slot=slot):
+                self.assertIn(f"src=claude-cro-{slot}", html)
+                self.assertIn(f"metadata[src]=claude-cro-{slot}", html)
+        self.assertEqual(html.count("Book a free 20-minute teardown"), 3)
+
+    def test_teardown_url_tag_and_slot(self):
+        self.assertEqual(rh.teardown_url("footer"),
+                         "https://cal.com/valentinyeo/teardown?src=claude-cro-footer&metadata[src]=claude-cro-footer")
+
+    def test_check_public_leaks_flags_every_category(self):
+        probes = {
+            "admin": "<p>Sign in at /admin</p>",
+            "internal editor": "<p>Edit in /CA/Admin/EditableContent</p>",
+            "wordpress": "<a href='/wp-login.php'>x</a>",
+            "staging host": "<p>staging.example.com/x</p><p>/staging.example.com</p>",
+            "local path": "<p>/home/builder/cro-audit-2026-01-01/findings/ux.md</p>",
+            "windows path": "<p>/Users/builder/run/findings.md</p>",
+            "file scheme": "<p>file:///tmp/run/index.html</p>",
+            "markdown href": "<a href='findings/ux.md'>ux</a>",
+            "json href": '<a href="tracking.json">tracking</a>',
+            "loopback": "<p>http://localhost:3000</p>",
+            "loopback ip": "<p>http://127.0.0.1:8080</p>",
+            "private 10": "<p>10.1.2.3</p>",
+            "private 192": "<p>192.168.0.5</p>",
+            "private 172": "<p>172.16.4.9</p>",
+        }
+        for label, probe in probes.items():
+            with self.subTest(label=label):
+                self.assertNotEqual(rh.check_public_leaks(probe), [], probe)
+
+    def test_check_public_leaks_flags_a_blocked_client_name(self):
+        # The shipped block list is a set of digests, so the names never live in the repo.
+        self.assertGreaterEqual(len(rh.CLIENT_NAME_HASHES), 5)
+        with mock.patch.object(rh, "CLIENT_NAME_HASHES", rh.CLIENT_NAME_HASHES | {rh.name_hash("acmeprivate")}):
+            self.assertNotEqual(rh.check_public_leaks("<p>Results for acmeprivate.io</p>"), [])
+
+    def test_check_public_leaks_ignores_base64_pixels(self):
+        pixels = "<img src='data:image/png;base64,AAAAlocalhostAA127.0.0.1AA'>"
+        self.assertEqual(rh.check_public_leaks(pixels), [])
+
+    def test_check_public_leaks_allows_the_pack_s_own_public_urls(self):
+        html = rh.build(self.W, public_teardown=True)
+        self.assertEqual(rh.check_public_leaks(html), [])
+
+    def test_public_teardown_refuses_to_emit_an_unsafe_page(self):
+        notes = json.loads((self.W / "results-notes.json").read_text(encoding="utf-8"))
+        notes["audit"]["found"] = ["Sign in at /CA/Admin/EditableContent", "Ask the host at 127.0.0.1"]
+        (self.W / "results-notes.json").write_text(json.dumps(notes))
+        with self.assertRaises(ValueError) as ctx:
+            rh.build(self.W, public_teardown=True)
+        message = str(ctx.exception)
+        self.assertIn("refused", message)
+        self.assertIn("/CA/Admin", message)
+        self.assertIn("127.0.0.1", message)
+        # The internal page still builds: only the shareable one is refused.
+        self.assertIn("id='audit'", rh.build(self.W))
+
+    def test_public_teardown_cli_exits_non_zero_and_writes_nothing(self):
+        notes = json.loads((self.W / "results-notes.json").read_text(encoding="utf-8"))
+        notes["audit"]["found"] = ["Open /admin"]
+        (self.W / "results-notes.json").write_text(json.dumps(notes))
+        out = self.W / "results.html"
+        with mock.patch("sys.argv", ["results_hub.py", str(self.W), "--public-teardown", "-o", str(out)]), \
+             self.assertRaises(SystemExit) as ctx:
+            rh.main()
+        self.assertNotEqual(ctx.exception.code, 0)
+        self.assertFalse(out.exists())
 
 
 if __name__ == "__main__":

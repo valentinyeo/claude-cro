@@ -1,8 +1,9 @@
 #
 # install.ps1 — Install Claude CRO skill package (Windows)
 #
-# Copies skill definitions, agents, scripts, and reference files to
-# $env:USERPROFILE\.claude\ and installs Python dependencies.
+# Copies the router (with its scripts, references and evidence), the two audit
+# skills and the agents to $env:USERPROFILE\.claude\, then installs Python
+# dependencies.
 #
 # Usage:
 #   .\install.ps1
@@ -30,44 +31,21 @@ Write-Host ""
 # -- Create target directories -----------------------------------------------
 
 Write-Host "Creating directories..."
-$dirs = @(
-    (Join-Path $SkillsDir "cro\scripts"),
-    (Join-Path $SkillsDir "cro\references"),
-    $AgentsDir
-)
-foreach ($dir in $dirs) {
+foreach ($dir in @($SkillsDir, $AgentsDir)) {
     if (-not (Test-Path $dir)) {
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
     }
 }
 
-# -- Copy main orchestrator --------------------------------------------------
+# -- Copy skills (each whole, so scripts and references travel with it) -------
 
-Write-Host "Installing main orchestrator..."
-Copy-Item (Join-Path $ScriptDir "cro\SKILL.md") (Join-Path $SkillsDir "cro\SKILL.md") -Force
-
-# -- Copy reference files ----------------------------------------------------
-
-Write-Host "Installing reference files..."
-$refsSource = Join-Path $ScriptDir "cro\references"
-$refsTarget = Join-Path $SkillsDir "cro\references"
-if (Test-Path $refsSource) {
-    Get-ChildItem -Path $refsSource -Filter "*.md" | ForEach-Object {
-        Copy-Item $_.FullName (Join-Path $refsTarget $_.Name) -Force
-    }
-}
-
-# -- Copy sub-skills ---------------------------------------------------------
-
-Write-Host "Installing sub-skills..."
+Write-Host "Installing skills..."
 $SkillCount = 0
 $skillsSource = Join-Path $ScriptDir "skills"
 if (Test-Path $skillsSource) {
     Get-ChildItem -Path $skillsSource -Directory | ForEach-Object {
         $targetSkillDir = Join-Path $SkillsDir $_.Name
-        if (-not (Test-Path $targetSkillDir)) {
-            New-Item -ItemType Directory -Path $targetSkillDir -Force | Out-Null
-        }
+        New-Item -ItemType Directory -Path $targetSkillDir -Force | Out-Null
         Copy-Item -Path (Join-Path $_.FullName "*") -Destination $targetSkillDir -Recurse -Force
         $SkillCount++
     }
@@ -85,18 +63,7 @@ if (Test-Path $agentsSource) {
     }
 }
 
-# -- Copy scripts --------------------------------------------------------------
-
-Write-Host "Installing Python scripts..."
-$ScriptCount = 0
-$scriptsSource = Join-Path $ScriptDir "scripts"
-$scriptsTarget = Join-Path $SkillsDir "cro\scripts"
-if (Test-Path $scriptsSource) {
-    Get-ChildItem -Path $scriptsSource -Filter "*.py" | ForEach-Object {
-        Copy-Item $_.FullName (Join-Path $scriptsTarget $_.Name) -Force
-        $ScriptCount++
-    }
-}
+$ScriptCount = (Get-ChildItem -Path (Join-Path $SkillsDir "cro\scripts") -Filter "*.py" -ErrorAction SilentlyContinue).Count
 
 # -- Install Python dependencies -----------------------------------------------
 
@@ -148,13 +115,13 @@ Write-Host "========================================"
 Write-Host "  Installation Complete"
 Write-Host "========================================"
 Write-Host ""
-Write-Host "  Orchestrator:   cro\SKILL.md"
-Write-Host "  Sub-skills:     $SkillCount installed"
+Write-Host "  Router:         cro\SKILL.md"
+Write-Host "  Skills:         $SkillCount installed"
 Write-Host "  Agents:         $AgentCount installed"
 Write-Host "  Scripts:        $ScriptCount installed"
 Write-Host ""
-Write-Host "  Installed sub-skills:"
-Get-ChildItem -Path $SkillsDir -Directory -Filter "cro-*" | ForEach-Object {
+Write-Host "  Installed skills:"
+Get-ChildItem -Path $SkillsDir -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } | ForEach-Object {
     Write-Host "    - $($_.Name)"
 }
 Write-Host ""

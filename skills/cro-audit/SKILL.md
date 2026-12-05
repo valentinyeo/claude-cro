@@ -26,12 +26,12 @@ Write it out literally in each command. Run scripts as `"<CRO_SCRIPTS>/cro-py" <
 | Depth | Pages | Lens agents | Personas | Use for |
 |-------|-------|-------------|----------|---------|
 | `quick` | homepage | 6, one pass | 0 | a fast first look |
-| `standard` (default) | up to 4 key pages | 6, each covering all pages | 2 | prospect pitch decks |
+| `standard` (default) | up to 4 key pages | 6, each covering all pages | 2 | most sites |
 | `deep` | up to 7 key pages | 6 per page | 4 | paid audits, signed clients |
 
-`--prospect` means the output feeds a pitch deck (`/cro slides`): the owner has
-not hired us yet, so no baseline numbers exist. Mark the baseline ASSUMED and
-keep the verdict provisional.
+`--prospect` means the site is not ours and nobody has shared its numbers: mark
+the baseline ASSUMED and keep the verdict provisional. `--prospect` changes
+nothing else.
 
 ## Step 1: Workspace, crawl and capture
 
@@ -226,7 +226,7 @@ Then by verdict: READY gets `## A/B Test Backlog` (3-5 ICE-scored hypotheses
 with durations from `readiness.txt`); LIMITED gets `## Research Plan` then
 `## Big-Swing Tests` (max 2); NOT_TESTABLE gets `## Research Plan` only.
 
-**findings.json** (feeds `/cro slides` and `/cro wireframe`): top-level
+**findings.json** (feeds `/cro results` and every downstream experiment): top-level
 `site, date, business_type, score, rating, categories, readiness, strengths,
 personas` (id, goal, outcome, worst_step_image) and `findings`: a list of
 `{id, title, priority, page, category, problem, evidence, evidence_image,
@@ -241,9 +241,10 @@ cannot read the values behind a tag; asking for that access is how the
 baseline becomes CONFIRMED. No analytics at all is a Critical finding.
 
 When the evidence database exists (`${CLAUDE_SKILL_DIR}/../cro/evidence/`),
-fill `published_tests` for the top findings using the `cro-research` "find
-evidence" mode, with source links. Cite them as other companies' published
-results, never as this site's expected lift.
+fill `published_tests` for the top findings with
+`"<CRO_SCRIPTS>/cro-py" evidence.py search <topic>`, keeping its source links.
+Cite them as other companies' published results, never as this site's expected
+lift.
 
 ## Step 8: Verify, fix, repeat (do not skip)
 
@@ -259,8 +260,8 @@ results, never as this site's expected lift.
 ## Step 9: Hand-off
 
 Reply with: score and rating, readiness verdict, top 3 actions, one line per
-persona outcome, the workspace path, and the next command (`/cro slides <W>`
-for the deck, `/cro wireframe <W>` for fix designs).
+persona outcome, the workspace path, and the next command (`/cro results <W>`,
+plus `--public-teardown` when the page is shared outside the team).
 
 Then build the results page, the one place the client reads every result:
 1. Write `<W>/results-notes.json`: per skill run a one-sentence result, status,
@@ -272,5 +273,6 @@ Then build the results page, the one place the client reads every result:
    with a hypothesis ("Because we saw X, we believe Y will Z for W"), evidence keys,
    steps, metric, duration and decision rule. The method follows the readiness
    verdict: no A/B test on a NOT_TESTABLE site.
-3. Run `results_hub.py <W> [--wireframe <WF>]`, check `<W>/results.html` at phone
-   width, and publish it as a Claude artifact so anyone with the link can read it.
+3. Run `results_hub.py <W>`, or `results_hub.py <W> --public-teardown` for a page
+   shared outside the team. Check `<W>/results.html` at phone width, then publish
+   it as a Claude artifact so anyone with the link can read it.

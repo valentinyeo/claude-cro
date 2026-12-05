@@ -100,8 +100,8 @@ Evaluate all calls-to-action on the page.
 
 ### 4. Trust Signals
 
-Evaluate social proof and credibility indicators. Cross-reference with the
-`cro-trust` sub-skill for a deeper standalone audit.
+Evaluate social proof and credibility indicators. For a deeper, screenshot-led
+pass on a whole site, run `/cro audit`.
 
 | Criterion | What to Check |
 |-----------|---------------|
@@ -283,11 +283,9 @@ Above-the-Fold and Value Proposition (5% each).
 
 ## Cross-References
 
-- **Deep copy analysis:** Use the `cro-copy` sub-skill for granular copywriting evaluation
-- **Deep trust audit:** Use the `cro-trust` sub-skill for comprehensive trust signal assessment
-- **Deep form analysis:** Use the `cro-forms` sub-skill for detailed form optimization
-- **UX heuristics:** Use the `cro-ux` sub-skill for full Nielsen's heuristic evaluation
-- **Test hypotheses:** Use the `cro-testing` sub-skill for full A/B test plan generation
+- **Whole site, with agents:** Run `/cro audit` for the full swarm, browser personas and the skeptic review
+- **UX heuristics:** Read `${CLAUDE_SKILL_DIR}/../cro/references/ux-heuristics.md` for the full heuristic list
+- **Test hypotheses:** Read `${CLAUDE_SKILL_DIR}/../cro/references/testing-framework.md` for hypotheses, ICE and sample size
 - **Quality gates:** Read `${CLAUDE_SKILL_DIR}/../cro/references/quality-gates.md` for pass/fail thresholds
 - **Psychology:** Read `${CLAUDE_SKILL_DIR}/../cro/references/psychology-principles.md` for persuasion principles
 - **Benchmarks:** Read `${CLAUDE_SKILL_DIR}/../cro/references/conversion-benchmarks.md` for industry comparison data

@@ -2,8 +2,8 @@
 #
 # install.sh — Install Claude CRO skill package
 #
-# Copies skill definitions, agents, scripts, and reference files to
-# ~/.claude/ and installs Python dependencies.
+# Copies the router (with its scripts, references and evidence), the two audit
+# skills and the agents to ~/.claude/, then installs Python dependencies.
 #
 # Usage:
 #   ./install.sh
@@ -30,46 +30,30 @@ echo ""
 # ── Create target directories ──────────────────────────────────────────
 
 echo "Creating directories..."
-mkdir -p "${SKILLS_DIR}/cro/scripts"
-mkdir -p "${SKILLS_DIR}/cro/references"
-mkdir -p "${AGENTS_DIR}"
+mkdir -p "${SKILLS_DIR}" "${AGENTS_DIR}"
 
-# ── Copy main orchestrator ─────────────────────────────────────────────
+# ── Copy skills ────────────────────────────────────────────────────────
+# The router (cro) plus every audit skill beside it. Copied whole, so scripts,
+# references, evidence and assets always travel with the skill that reads them.
 
-echo "Installing main orchestrator..."
-cp "${SCRIPT_DIR}/skills/cro/SKILL.md" "${SKILLS_DIR}/cro/SKILL.md"
-
-# ── Copy reference files ──────────────────────────────────────────────
-
-echo "Installing reference files..."
-if [ -d "${SCRIPT_DIR}/skills/cro/references" ]; then
-    cp "${SCRIPT_DIR}/skills/cro/references/"*.md "${SKILLS_DIR}/cro/references/" 2>/dev/null || true
-fi
-
-# ── Copy scripts ───────────────────────────────────────────────────────
-
-echo "Installing Python scripts..."
-SCRIPT_COUNT=0
-if [ -d "${SCRIPT_DIR}/skills/cro/scripts" ]; then
-    for script_file in "${SCRIPT_DIR}/skills/cro/scripts/"*.py "${SCRIPT_DIR}/skills/cro/scripts/cro-py"; do
-        if [ -f "${script_file}" ]; then
-            cp "${script_file}" "${SKILLS_DIR}/cro/scripts/"
-            chmod +x "${SKILLS_DIR}/cro/scripts/$(basename "${script_file}")"
-            SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
-        fi
-    done
-fi
-
-# ── Copy sub-skills ────────────────────────────────────────────────────
-
-echo "Installing sub-skills..."
+echo "Installing skills..."
 SKILL_COUNT=0
-for skill_dir in "${SCRIPT_DIR}/skills/cro-"*/; do
+for skill_dir in "${SCRIPT_DIR}/skills/"*/; do
     if [ -d "${skill_dir}" ]; then
         skill_name="$(basename "${skill_dir}")"
         mkdir -p "${SKILLS_DIR}/${skill_name}"
-        cp -r "${skill_dir}"* "${SKILLS_DIR}/${skill_name}/" 2>/dev/null || true
+        # Copy the visible entries only, so a reinstall keeps the router's .venv.
+        cp -r "${skill_dir}"* "${SKILLS_DIR}/${skill_name}/"
         SKILL_COUNT=$((SKILL_COUNT + 1))
+    fi
+done
+
+echo "Installing Python scripts as executable..."
+SCRIPT_COUNT=0
+for script_file in "${SKILLS_DIR}/cro/scripts/"*.py "${SKILLS_DIR}/cro/scripts/cro-py"; do
+    if [ -f "${script_file}" ]; then
+        chmod +x "${script_file}"
+        SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
     fi
 done
 
@@ -118,14 +102,14 @@ echo "========================================"
 echo "  Installation Complete"
 echo "========================================"
 echo ""
-echo "  Orchestrator:   skills/cro/SKILL.md"
-echo "  Sub-skills:     ${SKILL_COUNT} installed"
+echo "  Router:         skills/cro/SKILL.md"
+echo "  Skills:         ${SKILL_COUNT} installed"
 echo "  Agents:         ${AGENT_COUNT} installed"
 echo "  Scripts:        ${SCRIPT_COUNT} installed"
 echo ""
-echo "  Installed sub-skills:"
-for skill_dir in "${SKILLS_DIR}/cro-"*/; do
-    if [ -d "${skill_dir}" ]; then
+echo "  Installed skills:"
+for skill_dir in "${SKILLS_DIR}/"*/; do
+    if [ -f "${skill_dir}SKILL.md" ]; then
         echo "    - $(basename "${skill_dir}")"
     fi
 done
