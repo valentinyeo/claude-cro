@@ -1,100 +1,135 @@
-# Claude CRO: find out why visitors don't buy, and fix it
+# Claude CRO
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/valentinyeo/claude-cro/actions/workflows/ci.yml/badge.svg)](https://github.com/valentinyeo/claude-cro/actions/workflows/ci.yml)
+A conversion audit engine for Claude Code. Point it at a site and it finds the specific
+things that stop visitors from buying, booking or signing up, tells you which fix to try
+first, and says whether your traffic is large enough to prove the fix with an A/B test.
 
-A free, complete conversion rate optimization (CRO) method for Claude Code. Point it at your website and it shows you, with screenshots and quotes from your own pages, what stops visitors from buying, booking or signing up, which fix to try first, and how to tell whether the fix worked.
+Every finding has to survive a skeptic review, or it is cut.
 
-Nothing is held back. This is the same method used on paid client work.
+## Who this is for
 
-## Start here: improve your own site in one afternoon
+Product and growth teams at companies between about $5M and $500M in revenue: the CTO or
+VP of Product who owns the funnel, the Head of Growth who has to move it. You already have
+traffic and a product people want. What you need is an honest reading of where the funnel
+leaks, sized to the traffic you actually have.
 
-**1. Install** (Claude Code 2.1.275 or later):
+## Three steps
 
-```
-/plugin install cro --marketplace valentinyeo/claude-cro
-```
-
-Older Claude Code: `/plugin marketplace add valentinyeo/claude-cro`, then `/plugin install cro@valentinyeo-cro`. Or clone the repo and run `./install.sh` (Windows: `install.ps1`).
-
-**2. Check the setup:** `/cro doctor`. The first run sets up its own Python env and a headless browser, which takes about a minute.
-
-Running in Claude Code on the web? Cloud sessions block most websites by default. In your environment settings, set network access to **Full**, or allow your own site plus `cdn.playwright.dev` and `www.googleapis.com`.
-
-**3. Audit your site:**
+**1. Audit the site.**
 
 ```
 /cro audit https://your-site.com
 ```
 
-About 20 minutes. Specialist agents review UX, copy, trust, visuals, speed and tracking. AI visitors then try to buy or book in a real browser, and a skeptic agent throws out every finding it can disprove from the screenshots.
+It crawls the pages a buyer walks through, captures each one in a real browser, and checks
+the traffic numbers first. Six specialist agents review UX, copy, trust, visual, speed and
+tracking. Browser personas then try to buy or book on the real site. A skeptic agent tries
+to disprove every finding before you see it.
 
-**4. Read the results:** `/cro results <audit-folder>` builds one page: a score out of 10 per area, what stands between each score and 10/10, and the experiments to run next, each with its hypothesis.
+For one page, `/cro page https://your-site.com/pricing` runs the same checks without agents.
 
-See a real one first: the maintainer's own site, audited with this pack: https://valentinyeo.github.io/claude-cro/examples/valentinyeo.com/
+**2. Read the results page.**
 
-**5. Fix one thing and measure it.** Start with the top Critical finding. The audit says whether your traffic is big enough for an A/B test. If not, use the before-and-after checks on the results page instead.
+```
+/cro results <audit-folder>
+```
 
-## How the method works
+One page, the same structure for every run: what it tested, what it found, a score out of
+ten, and what stands between that score and ten. It ends with the experiments that follow
+from the evidence, each with a hypothesis, a metric and a decision rule.
 
-- **Traffic decides the method.** A/B tests need roughly 100+ conversions per variant to mean anything. The Test Readiness Gate checks your numbers first. Small sites get research and before-and-after checks instead of a test backlog they can't finish.
-- **Evidence or it's cut.** Every finding quotes your page, names the element, or cites a measured number. A skeptic agent tries to disprove each one before you see it.
-- **Real visitors beat opinions.** Browser personas and synthetic visitors modelled on your analytics show where people actually stop, not just what breaks a rule.
-- **Industry numbers are estimates.** Benchmarks and "proven test" lifts come from published case studies. The pack labels them that way and never promises a lift.
+**3. Run the top experiment.** Start with the first Critical finding. If your traffic
+supports an A/B test, the audit says so and gives you the sample size and duration. If it
+does not, you get the smaller checks that point the same way instead of a test backlog you
+cannot finish.
 
-The reasoning behind each step lives in [`skills/cro/references/`](skills/cro/references/): test readiness, scoring, UX heuristics, persuasion principles, proven tests and conversion benchmarks.
+## See it before you run it
+
+The maintainer's own site, audited with this pack:
+https://valentinyeo.github.io/claude-cro/examples/valentinyeo.com/
+
+If you want the audit walked through with you, book a free 20 minute teardown:
+[cal.com/valentinyeo/teardown](https://cal.com/valentinyeo/teardown?src=claude-cro-readme&metadata[src]=claude-cro-readme)
+
+## Install
+
+Claude Code 2.1.275 or later:
+
+```
+/plugin install cro --marketplace valentinyeo/claude-cro
+```
+
+Older Claude Code: `/plugin marketplace add valentinyeo/claude-cro`, then
+`/plugin install cro@valentinyeo-cro`. Or clone the repo and run `./install.sh`
+(Windows: `install.ps1`).
+
+Check the setup with `/cro doctor`. The first run builds a private Python env and a headless
+browser, about a minute.
+
+Cloud sessions block most websites by default. In your environment settings, set network
+access to **Full**, or allow your own site plus `cdn.playwright.dev` and `www.googleapis.com`.
 
 ## Commands
 
-**Find the problems**
-
 | Command | What you get |
 |---------|--------------|
-| `/cro audit <url>` | Full audit: specialist agents, browser personas, skeptic review, scored findings |
-| `/cro page <url>` | Quick review of one page, no agents |
-| `/cro funnel <url1> <url2> ...` | Where visitors drop between steps |
-| `/cro copy` `ux` `forms` `trust` `tracking` `ecommerce <url>` | One area in depth |
-| `/cro benchmark <url> <competitor>` | Side-by-side with a competitor |
-| `/cro synthetic <url> [--traffic export.csv]` | 100-200 AI visitors modelled on your analytics try to convert and report friction |
-| `/cro message-test <brief> "<question>"` | Simulated buyers compare offers, prices or headlines (needs MiroFish, installed separately) |
+| `/cro audit <url> [--depth quick\|standard\|deep] [--prospect]` | Full audit: agent swarm, browser personas, skeptic review, scored findings, action plan |
+| `/cro page <url>` | One page in depth, no agents |
+| `/cro results <audit-folder> [--public-teardown]` | One results page: scores out of ten, fixes to reach ten, next experiments |
+| `/cro readiness --conversions N --cvr X` | Is the traffic large enough to A/B test? |
+| `/cro doctor` | Is the setup working? |
 
-**Decide and fix**
-
-| Command | What you get |
-|---------|--------------|
-| `/cro results <audit-folder>` | One page with every result, scores out of 10 and next experiments |
-| `/cro readiness` | Is your traffic big enough to A/B test? |
-| `/cro test <url>` | Test ideas with hypotheses, sized to your traffic |
-| `/cro wireframe <url or audit-folder>` | Before and after designs of the fixes, phone and desktop |
-| `/cro build-test <url> "<hypothesis>"` | Test variant code with a browser preview |
-| `/cro plan <url>` | 90-day roadmap |
-| `/cro research [topic]` | Search a database of published A/B test results |
-
-**For consultants and agencies**
-
-| Command | What you get |
-|---------|--------------|
-| `/cro audit <url> --prospect` then `/cro slides <folder> --pitch` | A pitch deck built on a prospect's own site |
-| `/cro program <init\|plan\|launch\|result\|report>` | Run a client's monthly experiment program |
+`--public-teardown` writes the shareable version of the results page: no local run-folder
+links, a book-a-teardown line beside the readiness verdict, the critical findings and the
+footer, and a leak scan that refuses to write the page if any internal URL, private address,
+raw file link or client name survived.
 
 Full reference: [docs/COMMANDS.md](docs/COMMANDS.md).
 
-## Want it done for you?
+## How the method holds up
 
-The method is free. Running it well takes time: building the variants, running the tests, reading the results honestly. If you'd rather have an expert run the program on your site, book a free 20-minute teardown of your site with Valentin Yeo, who maintains this pack: https://cal.com/valentinyeo/teardown (more at https://valentinyeo.com)
+- **Traffic decides the method.** An A/B test needs roughly 100 conversions per variant to
+  mean anything. The readiness gate runs first, so small sites get research and
+  before-and-after checks rather than a test they cannot power.
+- **Evidence or it is cut.** Every finding quotes the page, names the element, or cites a
+  measured number. The skeptic agent re-checks each one against screenshots and the live
+  site.
+- **Real visitors beat opinions.** Browser personas walk the buying journey and show where
+  people actually stop.
+- **Industry numbers are estimates.** Benchmarks and published case study lifts are labelled
+  as such. The pack never promises a lift.
+- **A published page is checked, not trusted.** The public teardown scan runs on the finished
+  HTML and fails closed.
 
-## What's inside
+The reasoning lives in [`skills/cro/references/`](skills/cro/references/): test readiness,
+scoring, UX heuristics, persuasion principles, testing framework and conversion benchmarks.
 
-- **20 skills:** the `/cro` router plus one skill per command, in [`skills/`](skills/)
-- **8 agents:** UX, copy, tracking, visual, performance and trust specialists, a browser persona and a skeptic, in [`agents/`](agents/)
-- **Python scripts:** page fetching with private-address blocking, screenshots, crawling, speed, tracking checks, scoring and reports, in [`skills/cro/scripts/`](skills/cro/scripts/)
-- **Tests:** run on Linux, macOS and Windows in CI, including a check that no client names ever ship in the pack
+## What is inside
 
-Requirements: Claude Code, Python 3.9+. Playwright and its browser install themselves on first run.
+- **3 skills:** the `/cro` router, `cro-audit` for a whole site and `cro-page` for one page,
+  in [`skills/`](skills/)
+- **8 agents:** UX, copy, trust, visual, performance and tracking specialists, a browser
+  persona and a skeptic, in [`agents/`](agents/)
+- **14 Python scripts:** page fetching with private-address blocking on every redirect,
+  screenshots, crawling, speed, tracking, readiness maths, report validation, evidence search
+  and the results page, in [`skills/cro/scripts/`](skills/cro/scripts/)
+- **Evidence:** published A/B tests with source links, in [`skills/cro/evidence/`](skills/cro/evidence/)
+
+Requirements: Claude Code, Python 3.9+. Playwright and its browser install themselves on
+first run.
+
+## Tests
+
+CI runs on Linux, macOS and Windows: the skill linter, the unit tests, a byte-compile pass, a
+formal safety proof over the SSRF and public-teardown guards, the eval fixtures, and an
+install smoke test in a throwaway HOME. It also checks that no client name ever ships in the
+pack.
 
 ## Contributing
 
-Fork, branch, change, run `python tests/lint_skills.py` and `python -m unittest discover -s tests -p "test_*.py"`, then open a pull request. New skills follow the existing `SKILL.md` format: frontmatter, evaluation criteria, scoring, output template.
+Fork, branch, change, then open a pull request. `python tests/lint_skills.py` and
+`python -m unittest discover -s tests -p "test_*.py"` must pass, and so must
+`python scripts/formal_safety_proof.py`.
 
 ## License
 

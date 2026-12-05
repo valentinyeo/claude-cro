@@ -5,6 +5,30 @@ All notable changes to Claude CRO will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-02-05
+
+### Changed
+- The pack is now an audit engine for product and growth teams: 3 skills instead of 20
+  (`cro` router, `cro-audit` for a whole site, `cro-page` for one page)
+- 14 shared Python scripts, all in the router, so no script is copied into two skills
+- README and docs describe the audit, results and public teardown workflow only
+
+### Added
+- `results_hub.py --public-teardown`: strips run-folder links, adds three tagged
+  book-a-teardown lines, and refuses to write a page that leaks an internal URL, a local
+  path, a private address, a raw file link or a blocked client name
+- `scripts/formal_safety_proof.py`: exhaustive proof of the SSRF boundary and the public
+  teardown leak scan, with `--self-test-mutation` to prove the proof can fail
+- A user-driving `verify` skill and a `formal-safety-proof` skill, both checked in CI
+
+### Removed
+- 17 skills: benchmark, build-test, copy, ecommerce, forms, funnel, message-test, plan,
+  program, research, slides, synthetic, testing, tracking, trust, ux, wireframe
+- 7 scripts: `analyze_funnel.py`, `build_slides.py`, `message_test.py`, `preview_variant.py`,
+  `program.py`, `render_wireframe.py`, `synthetic.py`
+- The three `proven-tests-*.md` idea lists. The evidence database is the only source of
+  published test results.
+
 ## [2.1.0] - 2026-10-17
 
 ### Added

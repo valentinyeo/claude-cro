@@ -17,7 +17,7 @@ W="$T/w"; mkdir -p "$W"
 "$C" capture_screenshot.py https://example.com -o "$W/s.png" --mobile >/dev/null
 test -s "$W/s.png"
 "$C" pagespeed.py https://example.com --local --json | grep -q '"LCP"'
-"$C" analyze_funnel.py https://example.com https://example.com >/dev/null
+"$C" results_hub.py "$W" --public-teardown | grep -q "Results page"
 "$C" crawl_site.py https://example.com --json | grep -q '"home"'
 if "$C" fetch_page.py http://127.0.0.1/ >/dev/null 2>&1; then echo "private address was not blocked"; exit 1; fi
 test -f "$T/.claude/agents/cro-ux.md"

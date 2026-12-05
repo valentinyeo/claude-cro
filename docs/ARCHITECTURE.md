@@ -1,218 +1,147 @@
 # Architecture
 
-Claude CRO is designed as a three-layer skill architecture optimized for parallel
-execution, lazy resource loading, and modular extensibility.
+Claude CRO is three layers: one router, two audit skills and a set of agents the audit
+skill fans out. Everything the layers share lives once, in the router.
 
-## Three-Layer Design
+## Layers
 
 ```
-Layer 1: Orchestrator
+Layer 1: Router
     skills/cro/SKILL.md
     |
-    |-- Parses /cro <subcommand> and routes to the correct sub-skill
-    |-- Manages full audit workflow (fetch, detect, delegate, collect, score, report)
-    |-- Owns the CRO Health Score calculation
-    |-- Loads reference files on-demand
+    |-- Parses /cro <subcommand> and routes to the right skill
+    |-- Owns the docs every skill obeys: the evidence rule, the readiness gate, shell safety
+    |-- Holds the 14 shared scripts, the reference files and the evidence database
     |
-Layer 2: Sub-Skills (19)
-    skills/cro-*/SKILL.md
+Layer 2: Audit skills
+    skills/cro-audit/SKILL.md   whole site, agents, personas, skeptic
+    skills/cro-page/SKILL.md    one page, no agents
     |
-    |-- Each handles a specific CRO domain (copy, UX, forms, etc.)
-    |-- Contains its own evaluation criteria, scoring, and output format
-    |-- Can be invoked independently or as part of a full audit
-    |-- References Python scripts for data extraction
+    |-- Each holds its own checks, scoring and output format
+    |-- Read the router's references and run the router's scripts
     |
-Layer 3: Agents (6)
+Layer 3: Agents
     agents/cro-*.md
     |
-    |-- Lightweight evaluation agents spawned during /cro audit
-    |-- Run in parallel for speed
-    |-- Each receives page HTML + business type context
-    |-- Returns: category score, findings, recommendations, test hypothesis
+    |-- Spawned only by cro-audit, in one parallel wave
+    |-- Each returns a category score and findings with an evidence line
 ```
 
-## Routing Logic
+Keeping the evidence rule, the readiness gate and the scripts in one place is what lets the
+pack stay small: a rule written twice drifts, and a script copied into two skills is two
+scripts to fix.
 
-When a user types `/cro <subcommand> <url>`, the orchestrator:
+## Routing
 
-1. Parses the subcommand from the user input
-2. Maps it to the corresponding sub-skill directory:
-
-```
-/cro audit     -> Full audit workflow (Layer 1 orchestration)
-/cro page      -> skills/cro-page/SKILL.md
-/cro funnel    -> skills/cro-funnel/SKILL.md
-/cro test      -> skills/cro-testing/SKILL.md
-/cro copy      -> skills/cro-copy/SKILL.md
-/cro ux        -> skills/cro-ux/SKILL.md
-/cro forms     -> skills/cro-forms/SKILL.md
-/cro ecommerce -> skills/cro-ecommerce/SKILL.md
-/cro trust     -> skills/cro-trust/SKILL.md
-/cro tracking  -> skills/cro-tracking/SKILL.md
-/cro benchmark -> skills/cro-benchmark/SKILL.md
-/cro plan      -> skills/cro-plan/SKILL.md
-```
-
-3. Loads the sub-skill's SKILL.md instructions
-4. Executes the analysis process defined in the sub-skill
-
-## Parallel Agent Delegation (`/cro audit`)
-
-The full audit command is the most complex workflow. It spawns 6 subagents
-that run in parallel to minimize total analysis time.
-
-### Workflow
+`/cro <subcommand> ...` resolves in the router:
 
 ```
-1. Fetch page HTML
-   |
-2. Detect business type (SaaS, E-commerce, Lead Gen, etc.)
-   |
-3. Spawn 6 subagents in parallel
-   |   Each receives:
-   |   - Full page HTML
-   |   - Detected business type
-   |   - Evaluation brief from its agent definition
-   |
-   +-- cro-ux agent         -> UX score + findings
-   +-- cro-copy agent       -> Copy score + findings
-   +-- cro-tracking agent   -> Tracking score + findings
-   +-- cro-visual agent     -> Visual score + findings
-   +-- cro-performance agent -> Performance score + findings
-   +-- cro-trust agent      -> Trust score + findings
-   |
-4. Collect all 6 results
-   |
-5. Calculate CRO Health Score (weighted composite)
-   |
-6. Merge findings, sort by priority
-   |
-7. Generate unified report
+/cro audit    -> skills/cro-audit/SKILL.md   (plus the router's scripts and references)
+/cro page     -> skills/cro-page/SKILL.md
+/cro results  -> skills/cro/scripts/results_hub.py
+/cro readiness-> skills/cro/scripts/test_readiness.py
+/cro doctor   -> skills/cro/scripts/doctor.py
 ```
 
-### Why Parallel?
+The subcommand word is never passed to a script. A bare URL means `audit`.
 
-Each subagent evaluates an independent domain. There are no dependencies
-between them — the UX analysis does not need copy results, and vice versa.
-Running them in parallel means a full audit completes in roughly the time of
-the slowest single agent, rather than the sum of all six.
-
-### Agent Communication
-
-Agents communicate through a simple protocol:
-
-**Input:** Raw HTML string + business type string + evaluation instructions
-**Output:** Structured result with:
-- `score` (0-100)
-- `findings` (list of {description, priority, section, recommendation})
-- `top_3_recommendations` (prioritized action items)
-- `test_hypothesis` (optional A/B test suggestion)
-
-## Reference File Lazy Loading
-
-Reference files are NOT loaded at startup. They are loaded on-demand by
-the sub-skill or agent that needs them.
+## Parallel agent waves (`/cro audit`)
 
 ```
-Reference File                     Loaded By
-----------------------------------  ----------------------------------
-conversion-benchmarks.md           cro-performance agent, cro-funnel
-psychology-principles.md           cro-copy agent, cro-trust agent
-testing-framework.md               cro-testing sub-skill
-ux-heuristics.md                   cro-ux agent
-quality-gates.md                   cro-tracking agent, cro-visual agent
+1. Crawl the key pages, capture each in a browser, inventory trackers
+   |
+2. Read the baseline, run the Test Readiness Gate
+   |
+3. Fan out in one message:
+   |   cro-ux, cro-copy, cro-trust, cro-visual, cro-performance, cro-tracking
+   |   cro-persona (one per buyer the business type implies)
+   |
+4. Merge duplicates, keep every source that hit the same finding
+   |
+5. cro-skeptic re-checks each finding against screenshots and the live site
+   |
+6. Score, write FULL-AUDIT.md, ACTION-PLAN.md and findings.json
+   |
+7. validate_report.py until it passes, then results_hub.py
 ```
 
-### Why Lazy Loading?
+The lenses are independent, so they run at the same time and the audit finishes in about
+the time of the slowest one. The skeptic runs after the merge, because its job is to attack
+one combined list rather than eight separate ones.
 
-1. **Token efficiency** — reference files are large (1,000-3,000 tokens each).
-   Loading all 5 for every command wastes context window.
-2. **Relevance** — a `/cro copy` analysis does not need UX heuristics.
-3. **Scalability** — as more references are added, startup cost does not grow.
+Each agent writes its own findings file (`W/findings/<lens>.md`, or
+`W/findings/persona-<id>.md`) so a failed agent leaves a partial file rather than nothing.
 
-## Scoring Methodology
+## Scoring
 
-### CRO Health Score (Full Audit)
-
-The composite score uses a weighted average across categories:
+The CRO Health Score is a weighted average across the categories the audit could measure:
 
 ```
 Score = (UX * 0.25) + (Copy * 0.20) + (Trust * 0.15) + (Visual * 0.15)
       + (Forms * 0.10) + (Performance * 0.10) + (Tracking * 0.05)
 ```
 
-### Weight Justification
+A category with no evidence is dropped and the remaining weights are rescaled. With several
+pages, a category score is the average across pages and the conversion page counts twice.
+`skills/cro/references/scoring.md` is the only copy of the weights and the evidence rule.
 
-| Category | Weight | Rationale |
-|----------|--------|-----------|
-| UX | 25% | Navigation, layout, and interaction quality have the broadest impact on all conversions |
-| Copy | 20% | Persuasion, clarity, and value proposition directly drive conversion decisions |
-| Trust | 15% | Trust is a prerequisite for conversion — without it, nothing else matters |
-| Visual | 15% | Visual hierarchy guides attention to conversion elements (CTAs, forms) |
-| Forms | 10% | Critical but only relevant when forms exist; narrower scope |
-| Performance | 10% | Speed impacts conversion but is a technical factor, not a persuasion factor |
-| Tracking | 5% | Does not directly affect conversion, but is essential for measurement |
-
-### Sub-Skill Scores
-
-Each sub-skill (page, copy, funnel, etc.) has its own scoring methodology
-with different section weights. These are documented within each sub-skill's
-SKILL.md file.
-
-## Industry Detection Algorithm
-
-The orchestrator analyzes the fetched page content to classify the business type:
+## Data flow
 
 ```
-1. Extract all links, text content, and schema markup
-2. Count signal matches for each business type
-3. Score each type based on signal frequency and strength
-4. Select the type with the highest score as primary
-5. If a second type has >50% of the primary's score, note it as secondary
+URL
+ |
+ v
+fetch_page.py ------> HTML, every redirect re-checked before it is requested
+ |                     (blocks private addresses, non-http schemes)
+ v
+capture.py ---------> raw.html, page.html, elements.json, screenshots, speed.json
+ |
+ +--> parse_cro.py -> CTAs, forms, trust signals, tracking, headings, schema
+ +--> tracking_audit.py -> what really fires, duplicates, consent, access to ask for
+ +--> test_readiness.py -> verdict, sample size, minimum detectable lift by duration
+ |
+ v
+agents + skeptic --> findings, scores, priority
+ |
+ v
+results_hub.py ----> results.html (internal) or results.html (--public-teardown)
 ```
 
-Signal matching is weighted:
+## SSRF prevention
 
-- **Strong signals** (2 points): schema markup (Product, LocalBusiness), pricing
-  page links, cart/checkout elements
-- **Medium signals** (1 point): CTA text patterns, page structure, section types
-- **Weak signals** (0.5 points): generic terms that appear across types
+Every script that makes an outbound request refuses private and reserved addresses:
 
-## Script Support
+1. Parse the hostname, resolve it, and check every resolved address against the blocked
+   network list in `BLOCKED_NETWORKS`.
+2. Refuse non-http(s) schemes outright, including `file://`, `ftp://`, `gopher://` and
+   `javascript:`.
+3. Follow redirects by hand, re-checking each hop before it is requested, up to
+   `MAX_REDIRECTS`.
+4. Pin the connection to the address that was checked, so DNS cannot change between the
+   check and the request.
+5. In browser mode, abort any request (page, redirect, subresource) to a private address.
 
-Python scripts handle data extraction tasks that are better suited to
-programmatic processing than natural language analysis.
+`scripts/formal_safety_proof.py` proves this boundary exhaustively: every boundary address
+of every blocked range, IPv4-mapped IPv6, non-http schemes, and redirect chains that try to
+reach a private host.
 
-### Data Flow
+## Public teardown safety
 
-```
-URL input
-    |
-    v
-fetch_page.py  -----> Raw HTML + metadata
-    |                      |
-    v                      v
-parse_cro.py  ------> Structured CRO elements (CTAs, forms, trust, etc.)
-    |                      |
-    v                      v
-Sub-skill/Agent -----> Analysis + scoring + recommendations
-    |
-    v
-capture_screenshot.py (optional) -> Visual analysis input
-    |
-    v
-analyze_funnel.py (for /cro funnel) -> Multi-page transition analysis
-```
+`results_hub.py --public-teardown` produces the page you can share outside the team:
 
-### SSRF Prevention
+- run-folder links are dropped, so nothing points at a local `.md`, `.json` or `.txt`;
+- three tagged book-a-teardown lines are added, each with its own slot tag;
+- the finished HTML is scanned for internal URLs, local paths, raw file links, loopback and
+  private addresses, and blocked client names;
+- a single hit raises, and the command exits non-zero without writing the file.
 
-All scripts that make outbound HTTP requests include SSRF (Server-Side
-Request Forgery) protection:
+The scan is fail-closed: it runs on the finished page, after every other step. Blocked
+client names ship as SHA-256 digests, so the pack can recognise a name it must never print
+without printing it.
 
-1. Parse the hostname from the URL
-2. Resolve DNS to get the IP address
-3. Check the IP against a blocklist of private/reserved ranges
-4. Block the request if the IP is private (10.x, 172.16-31.x, 192.168.x, 127.x, etc.)
-5. After following redirects, re-check the final URL's resolved IP
+## Evidence database
 
-This prevents the scripts from being used to probe internal networks.
+`skills/cro/evidence/` holds published A/B tests as JSON, each with a source URL and a
+verification status. `evidence.py` validates, searches, verifies and regenerates the catalog.
+Answers about which test will win start from the base rate and cite this catalog, never from
+memory.

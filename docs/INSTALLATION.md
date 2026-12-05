@@ -2,222 +2,144 @@
 
 ## Prerequisites
 
-- **Python 3.9+** — Required for utility scripts
-- **Claude Code** — The CLI tool from Anthropic
-- **pip** — Python package manager
-- **Git** — For cloning the repository
-- **Playwright** (optional) — For screenshot capture
+- **Python 3.9 or later** for the scripts
+- **Claude Code** 2.1.275 or later for the plugin install
+- **uv** (recommended) or `python3-venv`, to build the private Python env
+- **Playwright** and its Chromium browser, installed by the installer
 
-## Plugin Install (Recommended)
-
-Install directly as a Claude Code plugin:
+## Plugin install (recommended)
 
 ```
 /plugin install cro --marketplace valentinyeo/claude-cro
 ```
 
-This automatically discovers all skills and agents. No manual file copying needed.
+Older Claude Code:
 
-## Quick Install (Manual)
-
-One-line install for Linux and macOS:
-
-```bash
-git clone https://github.com/valentinyeo/claude-cro.git && cd claude-cro && ./install.sh
+```
+/plugin marketplace add valentinyeo/claude-cro
+/plugin install cro@valentinyeo-cro
 ```
 
-## Step-by-Step Install (Linux/macOS)
+A plugin install ships the skills and agents. The first script run builds the Python env
+from the repo's `requirements.txt`, which takes about a minute.
 
-### 1. Clone the repository
+## Script install
+
+Linux and macOS:
 
 ```bash
 git clone https://github.com/valentinyeo/claude-cro.git
 cd claude-cro
-```
-
-### 2. Make the installer executable
-
-```bash
-chmod +x install.sh
-```
-
-### 3. Run the installer
-
-```bash
 ./install.sh
 ```
 
-The installer will:
-- Create `~/.claude/skills/` and `~/.claude/agents/` directories
-- Copy the main orchestrator to `~/.claude/skills/cro/`
-- Copy all 20 skills to `~/.claude/skills/cro-*/`
-- Copy agent definitions to `~/.claude/agents/`
-- Copy Python scripts to `~/.claude/skills/cro/scripts/`
-- Install Python dependencies (`requests`, `beautifulsoup4`, `lxml`)
-- Attempt to install Playwright's Chromium browser (optional)
-
-### 4. Verify installation
-
-Open Claude Code and type:
-
-```
-/cro
-```
-
-You should see the CRO skill recognized with its available commands.
-
-## Windows Install
-
-### 1. Clone the repository
+Windows, in PowerShell:
 
 ```powershell
 git clone https://github.com/valentinyeo/claude-cro.git
 cd claude-cro
-```
-
-### 2. Run the PowerShell installer
-
-```powershell
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-This installs to `%USERPROFILE%\.claude\` with the same directory structure as Linux/macOS.
+The installer copies each skill whole, so scripts, references and evidence travel with the
+skill that reads them:
 
-## Manual Install
-
-If you prefer to install manually or the installer does not work for your setup:
-
-### 1. Create directories
-
-```bash
-mkdir -p ~/.claude/skills/cro/scripts
-mkdir -p ~/.claude/skills/cro/references
-mkdir -p ~/.claude/agents
+```
+~/.claude/skills/cro/            router, scripts, references, evidence, Python env
+~/.claude/skills/cro-audit/      full site audit
+~/.claude/skills/cro-page/       single page audit
+~/.claude/agents/cro-*.md        8 agents
 ```
 
-### 2. Copy files
+Then it builds `~/.claude/skills/cro/.venv` from `requirements.txt` and installs Chromium.
+Running it again is safe: it overwrites the skill files and keeps the existing env.
+
+## Verify
+
+```
+/cro doctor
+```
+
+You should see `DOCTOR OK` and no fix lines. Then run `/cro audit https://your-site.com`.
+
+## Manual install
 
 ```bash
-# Main orchestrator + references + scripts
-cp -r skills/cro/* ~/.claude/skills/cro/
-chmod +x ~/.claude/skills/cro/scripts/*.py
-
-# Sub-skills
-for dir in skills/cro-*/; do
-    skill=$(basename "$dir")
-    mkdir -p ~/.claude/skills/$skill
-    cp -r "$dir"* ~/.claude/skills/$skill/
-done
-
-# Agents
+mkdir -p ~/.claude/skills ~/.claude/agents
+cp -r skills/* ~/.claude/skills/
 cp agents/*.md ~/.claude/agents/
-```
-
-### 3. Install Python packages
-
-```bash
-pip install requests beautifulsoup4 lxml
-```
-
-### 4. Install Playwright (optional)
-
-```bash
-pip install playwright
-playwright install chromium
+chmod +x ~/.claude/skills/cro/scripts/*.py ~/.claude/skills/cro/scripts/cro-py
+python3 -m venv ~/.claude/skills/cro/.venv
+~/.claude/skills/cro/.venv/bin/pip install -r requirements.txt
+~/.claude/skills/cro/.venv/bin/python -m playwright install chromium
 ```
 
 ## Updating
 
-To update to the latest version:
-
 ```bash
 cd claude-cro
-git pull origin main
+git pull
 ./install.sh
 ```
 
-The installer overwrites existing files, so this is safe to run repeatedly.
-
 ## Uninstalling
-
-Run the uninstall script:
 
 ```bash
 ./uninstall.sh
 ```
 
-This removes all CRO skills, agents, and scripts from `~/.claude/`. Python
-packages are left installed (remove manually with `pip uninstall` if desired).
+It removes the router, the two audit skills and the agents, and asks before deleting
+anything. System-wide Python packages are left alone.
+
+## Cloud sessions
+
+Cloud sessions block most outbound requests by default. Set network access to **Full** in the
+environment settings, or allow your own site plus `cdn.playwright.dev` and
+`www.googleapis.com`.
 
 ## Troubleshooting
 
-### "Skills not appearing in Claude Code"
-
-1. Verify the files were copied:
-   ```bash
-   ls ~/.claude/skills/cro/SKILL.md
-   ls ~/.claude/skills/cro-*/SKILL.md
-   ```
-2. Restart Claude Code after installation.
-3. Check that Claude Code looks for skills in `~/.claude/skills/`.
-
-### "pip not found"
-
-Install pip:
-```bash
-# Ubuntu/Debian
-sudo apt install python3-pip
-
-# macOS
-python3 -m ensurepip --upgrade
-
-# Windows
-python -m ensurepip --upgrade
-```
-
-### "Playwright browser not installing"
-
-Playwright is optional. If it fails to install:
+### Skills do not appear
 
 ```bash
-# Try installing manually
-pip install playwright
-playwright install chromium
-
-# On Linux, you may need dependencies
-playwright install-deps chromium
+ls ~/.claude/skills/cro/SKILL.md
+ls ~/.claude/skills/cro-audit/SKILL.md
+ls ~/.claude/skills/cro-page/SKILL.md
 ```
 
-Without Playwright, all CRO commands work normally except screenshot capture
-in `capture_screenshot.py`.
+If any is missing, run the installer again and restart Claude Code. Skills load at startup.
 
-### "Permission denied on install.sh"
+### `pip not found`
 
 ```bash
-chmod +x install.sh
-./install.sh
+sudo apt install python3-pip        # Ubuntu or Debian
+python3 -m ensurepip --upgrade      # macOS
+python -m ensurepip --upgrade       # Windows
 ```
 
-Or run with bash directly:
+### The Python env will not build
+
+Install uv, which works where `python3-venv` is missing:
 
 ```bash
-bash install.sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-### "lxml installation fails"
+### Chromium will not install
 
-On some systems, lxml requires system libraries:
+Screenshots are optional; every other check works from HTML. Retry, or install the system
+dependencies:
 
 ```bash
-# Ubuntu/Debian
-sudo apt install libxml2-dev libxslt-dev python3-dev
-
-# macOS
-brew install libxml2
-
-# Then retry
-pip install lxml
+~/.claude/skills/cro/.venv/bin/python -m playwright install chromium
+~/.claude/skills/cro/.venv/bin/python -m playwright install-deps chromium
 ```
 
-If lxml refuses to install, the parse_cro.py script will fall back to
-Python's built-in `html.parser` (slower but functional).
+### `lxml` will not install
+
+```bash
+sudo apt install libxml2-dev libxslt-dev python3-dev   # Ubuntu or Debian
+brew install libxml2                                   # macOS
+```
+
+`parse_cro.py` falls back to Python's built-in `html.parser` when lxml is missing.

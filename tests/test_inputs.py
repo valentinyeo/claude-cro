@@ -57,7 +57,7 @@ class Inputs(unittest.TestCase):
             thread.join(timeout=1)
 
     def test_unspecified_address_is_blocked(self):
-        for name in ("fetch_page", "capture_screenshot", "analyze_funnel"):
+        for name in ("fetch_page", "capture_screenshot"):
             with self.subTest(module=name):
                 spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
                 module = importlib.util.module_from_spec(spec)

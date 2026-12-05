@@ -1,397 +1,131 @@
 # Command Reference
 
-Reference for the core `/cro` commands; the README lists every command. Each command can be run
-independently from Claude Code.
+Five commands. Each one runs on its own from Claude Code.
 
 ---
 
 ## `/cro audit <url>`
 
-**Full website conversion audit with parallel agents.**
+**Full site audit with agents.**
 
-Performs a comprehensive CRO analysis using 6 parallel subagents. This is the
-most thorough analysis available and produces a scored report with findings
-across all CRO categories.
+Crawls the pages a buyer walks through, captures each one in a real browser, checks the
+traffic baseline, then fans out six specialist agents, one or more browser personas and a
+skeptic that tries to disprove every finding.
 
-**Syntax:**
 ```
-/cro audit <url>
+/cro audit https://www.example.com
+/cro audit https://www.example.com --depth deep
+/cro audit https://www.example.com --conversions 240 --cvr 2.4
+/cro audit https://www.example.com --prospect
 ```
 
-**What it analyzes:**
-- UX heuristics and navigation
-- Conversion copywriting effectiveness
-- Analytics and tracking setup
-- Visual hierarchy and layout
-- Page speed and performance
-- Trust signals and social proof
+| Flag | Effect |
+|------|--------|
+| `--depth quick` | Homepage only, one pass of each lens agent, no personas |
+| `--depth standard` | Default. Up to 4 key pages, 6 lens agents, 2 personas |
+| `--depth deep` | Up to 7 key pages, one wave of lens agents per page, 4 personas |
+| `--conversions N --cvr X` | Confirms the baseline instead of asking for it |
+| `--prospect` | The site is not yours and nobody shared its numbers: baseline ASSUMED |
 
-**Output files:**
-- `FULL-AUDIT.md` — Complete audit report with CRO Health Score
+**Output** in the audit folder:
 
-**Example:**
-```
-/cro audit https://www.acme.com
-```
+- `FULL-AUDIT.md`: score, per-page findings, persona outcomes, copy rewrites, gaps
+- `ACTION-PLAN.md`: Critical, High, Medium and Low fixes, plus the test or research plan the
+  readiness verdict allows
+- `findings.json`: the same findings as data, for the results page and the experiments
+- `pages/<type>/`: raw HTML, rendered HTML, screenshots, elements and speed per page
+- `tracking.json`, `TRACKING.md`, `readiness.txt`, `personas/<id>/`, `findings/*.md`
 
 ---
 
 ## `/cro page <url>`
 
-**Single page conversion deep-dive.**
+**One page in depth, no agents.**
 
-Performs an in-depth analysis of a single page covering above-the-fold content,
-value proposition, CTAs, trust signals, copy, forms, speed, and mobile
-experience. Produces a Page CRO Score.
+Scores one page section by section: above the fold, value proposition, CTAs, trust signals,
+forms, readability, speed and mobile.
 
-**Syntax:**
 ```
-/cro page <url>
+/cro page https://www.example.com/pricing
 ```
 
-**What it analyzes:**
-- Above-the-fold effectiveness
-- Value proposition clarity and specificity
-- CTA visibility, text, and placement
-- Trust signals (testimonials, badges, logos)
-- Content readability and persuasion
-- Form design and friction
-- Page speed indicators
-- Mobile responsiveness
-
-**Output files:**
-- Page analysis report with section-by-section scoring
-
-**Example:**
-```
-/cro page https://www.acme.com/pricing
-```
+Use it when the question is about a single page and you do not need the swarm. The readiness
+gate still runs first, so the recommendation matches the traffic.
 
 ---
 
-## `/cro funnel <url1> <url2> [url3...]`
+## `/cro results <audit-folder>`
 
-**Multi-step funnel mapping and drop-off analysis.**
+**One page with every run shown the same way.**
 
-Maps a conversion funnel from entry to conversion, analyzing each step and
-the transitions between them. Identifies drop-off risks, navigation leaks,
-consistency issues, and missing micro-conversions.
+Reads the run folder and writes `results.html`: an index, a score out of ten per area, what
+stands between each score and ten, the experiments that follow from the evidence, and how
+results get verified when traffic is too low for an A/B test.
 
-**Syntax:**
 ```
-/cro funnel <url1> <url2> [url3] [url4] ...
+/cro results ./cro-audit-example.com-2026-01-14
+/cro results ./cro-audit-example.com-2026-01-14 --public-teardown
 ```
 
-**What it analyzes:**
-- Step-by-step clarity and purpose
-- CTA effectiveness at each transition
-- Navigation leaks (links pulling users out of the funnel)
-- Friction points per step
-- Cross-step consistency (visual, messaging, pricing)
-- Mobile funnel experience
-- Recovery mechanisms (cart abandonment, exit intent)
-- Micro-conversion opportunities
+The agent's reading of each run comes from `results-notes.json` in the folder:
 
-**Output files:**
-- Funnel analysis report with visual funnel map and per-step scores
+```json
+{
+  "title": "example.com: CRO results",
+  "overall": {"result": "One sentence verdict.", "next": "The one action to take."},
+  "audit": {"result": "...", "status": "done", "confidence": "high", "found": ["..."]},
+  "personas": {"result": "1 of 2 buyers reached booking", "score": [5, "buyers who reached the goal"]},
+  "verify": ["Rescore the same page after the fix"]
+}
+```
 
-**Example:**
-```
-/cro funnel https://shop.com https://shop.com/product/123 https://shop.com/cart https://shop.com/checkout
-```
+Experiments live in `experiments.json`, one object per experiment with `id`, `title`,
+`hypothesis`, `evidence`, `method`, `metric`, `steps`, `duration`, `decide` and `priority`.
+
+### `--public-teardown`
+
+The shareable version of the same page:
+
+- run-folder links are dropped, so no local `.md`, `.json` or `.txt` path ships;
+- a calm book-a-teardown line appears beside the readiness verdict, the critical findings and
+  the footer, each tagged with its own slot;
+- the finished HTML is scanned for internal URLs, local paths, raw file links, loopback and
+  private addresses, and blocked client names.
+
+One hit and the command exits non-zero without writing the file. Fix the page, do not
+publish it.
 
 ---
 
-## `/cro test <url>`
+## `/cro readiness --conversions N --cvr X`
 
-**A/B test hypothesis generation.**
+**Is the traffic large enough to A/B test?**
 
-Analyzes the page and generates prioritized A/B test hypotheses using the
-ICE framework (Impact, Confidence, Ease). Each hypothesis follows a
-structured format with evidence-based reasoning.
-
-**Syntax:**
 ```
-/cro test <url>
+/cro readiness --conversions 240 --cvr 2.4
 ```
 
-**What it analyzes:**
-- Current page elements for optimization opportunities
-- Highest-impact change areas
-- Testing feasibility and sample size requirements
-- Industry benchmarks for expected lift
+Prints the minimum detectable lift for a 2, 4, 6 and 8 week test at that conversion rate,
+the visitors and conversions needed per variant, and one verdict:
 
-**Output files:**
-- Test plan with ICE-scored hypotheses and documentation templates
+| Verdict | What the report recommends |
+|---------|----------------------------|
+| `READY` | A/B tests, 3 to 5 ranked hypotheses |
+| `LIMITED` | Research first, then at most two big-swing tests |
+| `NOT_TESTABLE` | Usability research and before-and-after checks. No test backlog |
 
-**Example:**
-```
-/cro test https://www.acme.com/signup
-```
+Never recommend a test backlog to a `NOT_TESTABLE` site.
 
 ---
 
-## `/cro copy <url>`
+## `/cro doctor`
 
-**Conversion copywriting analysis.**
+**Is the setup working?**
 
-Deep evaluation of every copy element on the page: headlines, subheadlines,
-value proposition, CTAs, social proof text, urgency elements, readability,
-emotional triggers, micro-copy, and power words.
-
-**Syntax:**
 ```
-/cro copy <url>
+/cro doctor
+/cro doctor --quick
 ```
 
-**What it analyzes:**
-- Headline formula and effectiveness
-- Subheadline support
-- Value proposition messaging
-- Benefit-to-feature ratio
-- CTA text quality
-- Social proof copy specificity
-- Urgency and scarcity language (with ethical assessment)
-- Readability metrics (Flesch-Kincaid)
-- Emotional trigger activation
-- Micro-copy quality
-- Power word usage and distribution
-
-**Output files:**
-- Copy analysis report with rewrite suggestions and emotional trigger map
-
-**Example:**
-```
-/cro copy https://www.acme.com/landing-page
-```
-
----
-
-## `/cro ux <url>`
-
-**UX heuristic evaluation.**
-
-Evaluates the page against Nielsen's 10 usability heuristics with a
-conversion-focused lens. Includes mobile UX assessment, cognitive load
-analysis, navigation evaluation, and form UX review.
-
-**Syntax:**
-```
-/cro ux <url>
-```
-
-**What it analyzes:**
-- Nielsen's 10 usability heuristics (conversion-focused)
-- Mobile UX (thumb zones, tap targets, responsive behavior)
-- Navigation and conversion path clarity
-- Cognitive load (Hick's Law, Miller's Law, progressive disclosure)
-- Form UX (labels, validation, error handling)
-- Severity ratings (0-4 scale)
-
-**Output files:**
-- UX evaluation report with issue table and severity ratings
-
-**Example:**
-```
-/cro ux https://www.acme.com
-```
-
----
-
-## `/cro forms <url>`
-
-**Form optimization analysis.**
-
-Detailed analysis of all forms on the page: field count, labels, validation,
-friction level, mobile input types, privacy assurance, submit button text,
-and multi-step form assessment.
-
-**Syntax:**
-```
-/cro forms <url>
-```
-
-**What it analyzes:**
-- Field count vs. recommended maximums
-- Label placement and clarity
-- Inline validation presence
-- Required vs. optional fields
-- HTML5 input types for mobile
-- Privacy statements near forms
-- Submit button text specificity
-- Multi-step form structure and progress indicators
-
-**Output files:**
-- Form optimization report with per-form scoring
-
-**Example:**
-```
-/cro forms https://www.acme.com/contact
-```
-
----
-
-## `/cro ecommerce <url>`
-
-**E-commerce CRO analysis.**
-
-Specialized analysis for e-commerce pages: product detail pages (PDP),
-category pages, cart, and checkout. Evaluates product presentation,
-pricing display, urgency elements, cross-sell/upsell, and purchase friction.
-
-**Syntax:**
-```
-/cro ecommerce <url>
-```
-
-**What it analyzes:**
-- Product presentation (images, descriptions, variants)
-- Price display and anchoring
-- Add-to-cart button prominence
-- Urgency and scarcity indicators
-- Cross-sell and upsell placement
-- Shipping and return information visibility
-- Cart and checkout friction
-- Payment method options
-- Mobile shopping experience
-
-**Output files:**
-- E-commerce CRO report with product page and checkout scoring
-
-**Example:**
-```
-/cro ecommerce https://shop.com/products/example-product
-```
-
----
-
-## `/cro trust <url>`
-
-**Trust signals and social proof audit.**
-
-Comprehensive evaluation of all trust-building elements: testimonials,
-reviews, client logos, security badges, guarantees, contact information,
-and overall credibility.
-
-**Syntax:**
-```
-/cro trust <url>
-```
-
-**What it analyzes:**
-- Testimonial quality (specificity, attribution, relevance)
-- Review widgets and third-party validation
-- Client/partner logos (recognizability, display)
-- Security and compliance badges
-- Guarantee language and positioning
-- Contact information visibility
-- Authority signals (certifications, awards, press)
-- Social proof patterns and data points
-- Dark pattern detection (fake urgency, fabricated reviews)
-
-**Output files:**
-- Trust audit report with signal inventory and recommendations
-
-**Example:**
-```
-/cro trust https://www.acme.com
-```
-
----
-
-## `/cro tracking <url>`
-
-**Analytics and tracking setup validation.**
-
-Validates that analytics tools are properly installed and configured for
-conversion measurement. Checks for GA4, GTM, Meta Pixel, and other
-tracking platforms.
-
-**Syntax:**
-```
-/cro tracking <url>
-```
-
-**What it analyzes:**
-- Google Analytics 4 (GA4) installation
-- Google Tag Manager (GTM) setup
-- Meta/Facebook Pixel
-- LinkedIn Insight Tag
-- Other third-party tracking (TikTok, Pinterest, Hotjar, etc.)
-- Data layer presence and structure
-- Consent management platform
-- Conversion event configuration
-- Noscript fallbacks
-
-**Output files:**
-- Tracking validation report with platform checklist
-
-**Example:**
-```
-/cro tracking https://www.acme.com
-```
-
----
-
-## `/cro benchmark <url> <competitor-url>`
-
-**Competitor conversion comparison.**
-
-Side-by-side CRO comparison between two websites. Analyzes both pages
-using the same criteria and highlights where each site excels or falls
-behind.
-
-**Syntax:**
-```
-/cro benchmark <url> <competitor-url>
-```
-
-**What it analyzes:**
-- Head-to-head CRO element comparison
-- Value proposition differentiation
-- CTA effectiveness comparison
-- Trust signal strength comparison
-- Form friction comparison
-- Mobile experience comparison
-- Content and copy quality comparison
-- Competitive advantages and gaps
-
-**Output files:**
-- Competitive benchmark report with comparison tables
-
-**Example:**
-```
-/cro benchmark https://www.acme.com https://www.competitor.com
-```
-
----
-
-## `/cro plan <url>`
-
-**CRO strategy and 90-day roadmap.**
-
-Generates a prioritized CRO strategy with a 90-day implementation roadmap.
-Combines findings from a quick audit with business context to produce
-actionable phases.
-
-**Syntax:**
-```
-/cro plan <url>
-```
-
-**What it analyzes:**
-- Current conversion optimization state
-- Quick-win opportunities (Week 1-2)
-- High-impact changes (Month 1)
-- Strategic improvements (Month 2-3)
-- Testing roadmap and velocity targets
-- Resource requirements
-- KPI targets by phase
-
-**Output files:**
-- `ACTION-PLAN.md` — Phased CRO roadmap with prioritized actions
-
-**Example:**
-```
-/cro plan https://www.acme.com
-```
+Checks the Python env, the required packages, the headless browser and the scripts, then
+prints one fix per problem. `--quick` does the cheap checks only.

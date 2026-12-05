@@ -1,7 +1,7 @@
 {
   "name": "cro",
-  "version": "2.1.0",
-  "description": "Learn to raise your website's conversion rate with Claude Code: audit your own site, see why visitors leave, get fixes and A/B test ideas sized to your traffic, and run the tests.",
+  "version": "3.0.0",
+  "description": "A conversion audit engine for Claude Code: crawl a site, find what stops visitors from buying, prove each finding, and get the fix to try first sized to your traffic.",
   "author": {
     "name": "Valentin Yeo",
     "url": "https://valentinyeo.com"
@@ -11,24 +11,7 @@
   "skills": [
     "./skills/cro",
     "./skills/cro-audit",
-    "./skills/cro-page",
-    "./skills/cro-funnel",
-    "./skills/cro-testing",
-    "./skills/cro-copy",
-    "./skills/cro-ux",
-    "./skills/cro-forms",
-    "./skills/cro-ecommerce",
-    "./skills/cro-trust",
-    "./skills/cro-tracking",
-    "./skills/cro-benchmark",
-    "./skills/cro-plan",
-    "./skills/cro-program",
-    "./skills/cro-slides",
-    "./skills/cro-wireframe",
-    "./skills/cro-build-test",
-    "./skills/cro-research",
-    "./skills/cro-synthetic",
-    "./skills/cro-message-test"
+    "./skills/cro-page"
   ],
   "repository": "https://github.com/valentinyeo/claude-cro",
   "keywords": [

@@ -43,6 +43,6 @@ the weights you actually used in the score table and name what was dropped.
 
 Every finding carries an `Evidence:` line: a quote from the page, an element or
 selector, a number from a script, or a screenshot reference. A finding without
-evidence is an opinion and is cut. Lift percentages from the proven-tests files
-are industry-reported and unverified: write them as "reported in case studies",
-never as the result this site will get.
+evidence is an opinion and is cut. Lift percentages quoted from published case
+studies are industry-reported and unverified: write them as "reported in case
+studies", never as the result this site will get.

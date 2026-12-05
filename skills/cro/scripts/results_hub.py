@@ -2,9 +2,9 @@
 """
 results_hub.py — One results page for a whole CRO run: every skill run shown the same way.
 
-Each skill run (audit, tracking check, readiness, personas, skeptic, synthetic swarm,
-wireframe, deck, message test) is a different test with its own result set. This page
-gives every one the same structure, in the same order:
+Each skill run (audit, speed, tracking check, readiness, personas, skeptic) is a
+different test with its own result set. This page gives every one the same
+structure, in the same order:
 
     What it tested · Result (one bold sentence) · Key numbers · What it found ·
     Evidence (screenshots) · Cost and time · How sure we are · Files
@@ -17,20 +17,27 @@ so nothing is guessed by the script. A run that did not happen is left out.
 The page ends with the experiments: the output of the whole run. `experiments.json`
 in the workspace holds them (written by the agent from the results), each:
     {"id": "E1", "title": "...", "hypothesis": "Because we saw ..., we believe ... will ..., for ...",
-     "evidence": ["audit", "synthetic"],   # result keys that show the problem
-     "method": "ship + baseline | usability test | synthetic A/B | A/B test | interviews",
+     "evidence": ["audit", "personas"],   # result keys that show the problem
+     "method": "ship + baseline | usability test | A/B test | interviews",
      "metric": "...", "steps": ["..."], "duration": "...", "decide": "...", "priority": "High"}
 The method must follow the readiness verdict: no A/B test on a NOT_TESTABLE site.
 
 Usage:
-    results_hub.py <audit-workspace> [--wireframe <wireframe-workspace>] [-o results.html]
+    results_hub.py <audit-workspace> [-o results.html]
+    results_hub.py <audit-workspace> --public-teardown
+
+`--public-teardown` builds the version you can share outside the team: run-folder
+links are dropped, a book-a-teardown line is added beside the readiness verdict,
+the top findings and the footer, and the finished page is scanned for anything
+private. If the scan finds a leak the page is not written and the command exits
+non-zero.
 
 results-notes.json (all keys optional):
     {"title": "...", "overall": {"result": "...", "next": "..."},
      "<skill key>": {"result": "...", "status": "done|partial|failed", "confidence": "...",
                      "found": ["..."], "images": [["path", "caption"]], "links": [["label", "https://..."]],
                      "cost": "...", "time": "..."}}
-Skill keys: audit, speed, tracking, readiness, personas, skeptic, synthetic, wireframe, deck, message_test.
+Skill keys: audit, speed, tracking, readiness, personas, skeptic.
 Optional per run: "score": [7, "1 of 2 buyers reached booking"] when the files cannot give one,
 "to_ten": ["..."] to replace the fixes listed under "To reach 10/10".
 Optional top level: "verify": ["..."], how results get checked when traffic is too low for A/B tests.
@@ -38,17 +45,18 @@ Optional top level: "verify": ["..."], how results get checked when traffic is t
 Scores: each result that measures the site gets a score out of 10, so a page can be fixed and
 rerun until it reaches 10/10. Computed from the files where possible (audit score, lab speed
 against Google's Core Web Vitals limits, the tracking category, share of visitors reaching the
-goal). Runs that measure our own work or the traffic (readiness, skeptic, wireframe, deck,
-message test) get no score.
+goal). Runs that measure our own work or the traffic (readiness, skeptic) get no score.
 """
 
 import argparse
 import base64
+import hashlib
 import html
 import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -61,6 +69,8 @@ main{max-width:860px;margin:0 auto;padding:24px 16px 80px}
 h1{font-size:32px;line-height:1.2;margin:0 0 6px}.date{color:var(--muted);font-size:14px;margin:0 0 24px}
 .verdict{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:18px 20px;margin-bottom:28px}
 .verdict p{margin:0 0 8px}.verdict p:last-child{margin:0}
+.callout{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:10px;padding:14px 16px;margin:16px 0}
+.callout p{margin:0}
 nav.index{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px}
 @media (max-width:600px){nav.index{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}}
 nav.index a{font-size:14px;text-decoration:none;color:var(--text);border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px}
@@ -91,15 +101,27 @@ ORDER = [
     ("readiness", "Test readiness", "Are there enough conversions to run A/B tests, or is research the right method?"),
     ("personas", "Persona walk-throughs", "Can a realistic buyer reach the main conversion in a real browser, and where do they struggle?"),
     ("skeptic", "Skeptic review", "Does every finding survive an adversarial re-check against screenshots and the live site?"),
-    ("synthetic", "Synthetic visitor swarm", "When many AI buyers browse the real site, how far do they get and what stops them?"),
-    ("wireframe", "Fix wireframe", "What would the fixed page look like, change by change, tied to the findings?"),
-    ("deck", "Client deck", "Can the owner understand the results and decide in one sitting?"),
-    ("message_test", "Message test (MiroFish)", "Which offer, price or headline does a simulated crowd of buyers prefer, and why?"),
 ]
 
+TEARDOWN = "https://cal.com/valentinyeo/teardown"
 
-CTA = ("Made with the free [claude-cro pack](https://github.com/valentinyeo/claude-cro).\n"
-       "Want an expert to run these experiments for you? [Book a free 20-minute teardown](https://cal.com/valentinyeo/teardown).")
+
+def teardown_url(slot: str) -> str:
+    """Book-a-teardown link tagged with its slot, using the site's src-tag convention."""
+    return f"{TEARDOWN}?src=claude-cro-{slot}&metadata[src]=claude-cro-{slot}"
+
+
+def default_cta() -> str:
+    return ("Made with the free [claude-cro pack](https://github.com/valentinyeo/claude-cro).\n"
+            "Want an expert to run these experiments for you? "
+            f"[Book a free 20-minute teardown]({teardown_url('footer')}).")
+
+
+# slot -> the calm line shown beside that result in a public teardown
+CALLOUTS = {
+    "readiness": ("readiness", "Want a senior CRO partner to design and run the first test at your traffic level?"),
+    "audit": ("critical", "Want to walk through these critical findings together?"),
+}
 
 
 def linkify(escaped):
@@ -207,13 +229,6 @@ def score_for(k, fx, F, W):
         return fx["score"][0], fx["score"][1], fx.get("to_ten", [])
     if k == "tracking" and "tracking" in cat:
         return cat["tracking"] / 10, "tracking category of the audit / 10", fixes(lambda f: f.get("category") == "tracking")
-    if k == "synthetic":
-        c = jload(W / "synthetic/clusters.json") or {}
-        fun, v = c.get("funnel", {}), c.get("visitors", 0)
-        if v:
-            conv = fun.get("checkout", fun.get("atc", 0))
-            return round(10 * conv / v, 1), f"{conv} of {v} AI visitors reached the goal", \
-                [f"{cl['visitors']} visitors: {cl['headline']}" for cl in c.get("clusters", [])[:4]]
     return None, "", []
 
 
@@ -259,7 +274,7 @@ def facts_readiness(W, F):
 
 
 def facts_personas(W, F):
-    ps = [p for p in (F or {}).get("personas", []) if not p["id"].startswith("synthetic")]
+    ps = (F or {}).get("personas") or []
     if not ps:
         return None
     found = [f"{p['id'].split('-', 1)[-1].replace('-', ' ').title()}: {p['goal']}. {p['outcome']}." for p in ps]
@@ -286,65 +301,74 @@ def facts_skeptic(W, F):
     return dict(nums=nums, found=found, images=[], files=["findings/skeptic.md"])
 
 
-def facts_synthetic(W, F, folder="synthetic"):
-    c = jload(W / folder / "clusters.json")
-    if not c:
-        return None
-    fun = c.get("funnel", {})
-    conv = fun.get("checkout", fun.get("atc", 0))
-    u = c.get("usage", {})
-    nums = [(str(c.get("visitors", 0)), "visitors"), (f"{conv} of {c.get('visitors', 0)}", "reached the goal"),
-            (f"${c.get('usd', 0):.2f}", "model cost"), (c.get("templates_source", "?"), "traffic mix")]
-    found = [f"{cl['visitors']} visitors: {cl['headline']}" for cl in c.get("clusters", [])[:4]]
-    return dict(nums=nums, found=found, images=[], files=[f"{folder}/SYNTHETIC-REPORT.md", f"{folder}/clusters.json"],
-                cost=f"{u.get('input_tokens', 0) / 1e6:.2f}M input + {u.get('output_tokens', 0) / 1e6:.2f}M output tokens")
+# ------------------------------------------------------------- public teardown safety
+
+# Anything here in a shareable page is a leak: internal paths, local files, private
+# addresses, raw run-folder links, and one private client price detail.
+LEAK_PATTERNS = [
+    ("admin or internal URL", re.compile(r"/admin|/wp-admin|/wp-login|/ca/admin|editablecontent|/internal/|/staging\.", re.I)),
+    ("local filesystem path", re.compile(r"/home/|/users/|file://", re.I)),
+    ("raw run-folder link", re.compile(r"""href='[^']*\.(?:md|json|txt)'""", re.I)),
+    ("raw run-folder link", re.compile(r'''href="[^"]*\.(?:md|json|txt)"''', re.I)),
+    ("loopback or private address", re.compile(
+        r"localhost|127\.0\.0\.1|\b10\.\d+\.\d+\.\d+\b|\b192\.168\.\d+\.\d+\b|\b172\.(1[6-9]|2\d|3[01])\.\d+\.\d+\b", re.I)),
+    ("private client detail", re.compile(r"£\s?1[,.]?200", re.I)),
+]
+
+# Client names the pack never prints must still never ship inside a page. The names
+# themselves are deliberately absent from this repo (tests/test_client_agnostic.py
+# enforces that), so the block list ships as SHA-256 digests of the normalised names.
+CLIENT_NAME_HASHES = frozenset({
+    "bdfad9bd407580070b08533c1a06d04c036b5d5a723f3c68ff5ad1955903e0a5",
+    "819c922ac29fd19236b7538a685a3e53c35483d42f35c7711b620d17bdd16ab8",
+    "e05ab3f252bd3a7f3f2c823a64fb003efaab517d112d3299821f09e4bd1ca65b",
+    "69c765e4af2d36c5e2f7f346cab10fe3e0e17e752bd3a4ee83385440471bdc8f",
+    "1445535210bc80a101326c71f508139ba15fdb0c1b0b12816b231279bb124421",
+    "bfb301b26ca5590c4cd741bea37c36d5b4e5fb92dc4880e8c89448bf82b2b94c",
+})
+
+# The owner's own public URLs are allowed; only bare private names count as leaks.
+ALLOWED_URLS = re.compile(
+    r"cal\.com/valentinyeo/teardown|github\.com/valentinyeo/claude-cro|valentinyeo/claude-cro|"
+    r"raw\.githubusercontent\.com/valentinyeo|valentinyeo\.com", re.I)
 
 
-def facts_wireframe(WF):
-    if not WF or not (WF / "renders").exists():
-        return None
-    ann = jload(WF / "annotations.json") or []
-    r = WF / "renders"
-    pick = lambda *names: next((r / n for n in names if (r / n).exists()), None)
-    imgs = [(pick("before-mobile-fold.png", "before-mobile.png"), "Today"), (pick("after-mobile-fold.png", "after-mobile.png"), "Proposed, not a measured result")]
-    return dict(nums=[(str(len(ann)), "changes"), ("390 + 1440", "px widths rendered")],
-                found=[f"{a['finding_id']}: {a['change']}" for a in ann[:4]], images=[i for i in imgs if i[0]],
-                files=["before.html", "after.html", "annotations.json", "DESIGN-NOTES.md"])
+def name_hash(phrase: str) -> str:
+    return hashlib.sha256(re.sub(r"\s+", " ", phrase.strip().lower()).encode()).hexdigest()
 
 
-def facts_deck(W):
-    s = jload(W / "slides.json")
-    if not s:
-        return None
-    slides = s.get("slides", [])
-    kinds = sorted({x["type"] for x in slides})
-    r = W / "deck-render"
-    imgs = [(r / "slide-01.png", "Opening slide"), (r / "slide-05.png", "A finding slide")]
-    return dict(nums=[(str(len(slides)), "slides"), (s.get("mode", "PITCH").title(), "mode"),
-                      (str(len([x for x in slides if x["type"] == "finding"])), "finding slides")],
-                found=[f"Slide types: {', '.join(kinds)}"], images=[i for i in imgs if i[0].exists()], files=["slides.json", "deck.html"])
+def _phrases(text, lengths=(1, 2, 3)):
+    """Every 1-3 word run in the text, so a two-word company name matches as one phrase."""
+    words = re.findall(r"[a-z0-9&]+", text.lower())
+    for n in lengths:
+        for i in range(len(words) - n + 1):
+            yield " ".join(words[i:i + n])
 
 
-def facts_message_test(W):
-    run = jload(W / "message-test/run.json")
-    if not run:
-        return None
-    done = (W / "message-test/MESSAGE-TEST.md").exists()
-    return dict(nums=[(str(run.get("rounds", "?")), "rounds planned"), (run.get("platform", "?"), "platform"),
-                      ("yes" if done else "no", "report written")],
-                found=[f"Question: {run.get('question', '')}"], images=[], files=["message-test/brief.md", "message-test/run.json"])
+def check_public_leaks(html_text: str) -> list:
+    """Every reason this HTML must not be published. Empty list means safe to share."""
+    leaks = []
+    for label, pattern in LEAK_PATTERNS:
+        for match in pattern.finditer(html_text or ""):
+            leaks.append(f"{label}: {match.group(0)[:80]}")
+    text = ALLOWED_URLS.sub(" ", html_text or "")
+    seen = set()
+    for phrase in _phrases(text):
+        if name_hash(phrase) in CLIENT_NAME_HASHES and phrase not in seen:
+            seen.add(phrase)
+            leaks.append("private client name: a blocked name appears in the page text")
+    return leaks
 
 
 # ------------------------------------------------------------- page
 
-def build(W, WF=None):
+def build(W, WF=None, public_teardown=False):
+    """Build the results page. `WF` is accepted for older call sites and ignored."""
     W = Path(W)
-    WF = Path(WF) if WF else None
     F = jload(W / "findings.json") or {}
     N = jload(W / "results-notes.json") or {}
-    facts = {"audit": facts_audit(W, F), "speed": facts_speed(W, F), "tracking": facts_tracking(W, F), "readiness": facts_readiness(W, F),
-             "personas": facts_personas(W, F), "skeptic": facts_skeptic(W, F), "synthetic": facts_synthetic(W, F),
-             "wireframe": facts_wireframe(WF), "deck": facts_deck(W), "message_test": facts_message_test(W)}
+    facts = {"audit": facts_audit(W, F), "speed": facts_speed(W, F), "tracking": facts_tracking(W, F),
+             "readiness": facts_readiness(W, F), "personas": facts_personas(W, F), "skeptic": facts_skeptic(W, F)}
     runs = [(k, name, q, facts[k], N.get(k, {})) for k, name, q in ORDER if facts.get(k) or N.get(k)]
     X = jload(W / "experiments.json") or []
     S = {}
@@ -398,6 +422,10 @@ def build(W, WF=None):
         found = n.get("found") or fx.get("found") or []
         if found:
             out.append("<div class='label'>What it found</div><ul>" + "".join(f"<li>{esc(x)}</li>" for x in found) + "</ul>")
+        if public_teardown and k in CALLOUTS:
+            slot, line = CALLOUTS[k]
+            out.append(f"<div class='callout'><p>{esc(line)} "
+                       f"<a href='{esc(teardown_url(slot))}'>Book a free 20-minute teardown</a>.</p></div>")
         imgs = [(Path(p) if os.path.isabs(p) else W / p, c) for p, c in n.get("images", [])] or fx.get("images", [])
         figs = [(shrink(p), c) for p, c in imgs[:4]]
         figs = [(d, c) for d, c in figs if d]
@@ -414,11 +442,11 @@ def build(W, WF=None):
         links = n.get("links", [])
         if links:
             meta.append("<b>Open:</b> " + ", ".join(f"<a href='{esc(u)}'>{esc(l)}</a>" for l, u in links))
-        base = WF if k == "wireframe" else W
-        files = sorted({p for pattern in fx.get("files", []) for p in base.glob(pattern) if p.exists()})
-        if files:
-            meta.append("<b>Files in the run folder:</b> " + ", ".join(
-                f"<a href='{esc(os.path.relpath(p, W).replace(os.sep, '/'))}'>{esc(p.relative_to(base).as_posix())}</a>" for p in files))
+        if not public_teardown:
+            files = sorted({p for pattern in fx.get("files", []) for p in W.glob(pattern) if p.exists()})
+            if files:
+                meta.append("<b>Files in the run folder:</b> " + ", ".join(
+                    f"<a href='{esc(os.path.relpath(p, W).replace(os.sep, '/'))}'>{esc(p.relative_to(W).as_posix())}</a>" for p in files))
         out.append("".join(f"<p class='meta'>{m}</p>" for m in meta))
         prev_ = f"<a href='#{runs[i - 2][0]}'>&larr; {esc(runs[i - 2][1])}</a>" if i > 1 else "<span></span>"
         next_ = f"<a href='#{runs[i][0]}'>{esc(runs[i][1])} &rarr;</a>" if i < len(runs) \
@@ -447,23 +475,33 @@ def build(W, WF=None):
                    "We stack weaker checks that point the same way:</p><ol>"
                    + "".join(f"<li>{esc(x)}</li>" for x in N["verify"]) + "</ol></section>")
     out.append("<h2>How these results were made</h2><p>Each section is one skill run on the same site, shown the same way. "
-               "Numbers come straight from the run files; the one-line results are the reviewer's reading of them. "
-               "Simulated visitors and simulated opinion are early signals, not measured conversion results.</p>")
-    cta = N.get("cta", CTA)  # notes: "cta": false hides it, a string replaces it (agencies use their own)
+               "Numbers come straight from the run files; the one-line results are the reviewer's reading of them.</p>")
+    cta = N.get("cta", default_cta())  # notes: "cta": false hides it, a string replaces it
     if cta:
         out.append("<div class='verdict' id='cta'>" + "".join(f"<p>{linkify(esc(x))}</p>" for x in str(cta).splitlines()) + "</div>")
     out.append("</main></body></html>")
-    return "\n".join(out).replace("<main>", "<main id='top'>", 1)
+    page = "\n".join(out).replace("<main>", "<main id='top'>", 1)
+    if public_teardown:
+        leaks = check_public_leaks(page)
+        if leaks:
+            raise ValueError("public teardown refused, it would leak:\n  - " + "\n  - ".join(leaks))
+    return page
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("workspace")
-    ap.add_argument("--wireframe")
     ap.add_argument("-o", "--output")
+    ap.add_argument("--public-teardown", action="store_true",
+                    help="Strip run-folder links, add the book-a-teardown lines and refuse to write a page that leaks")
     a = ap.parse_args()
     out = Path(a.output or Path(a.workspace) / "results.html")
-    out.write_text(build(a.workspace, a.wireframe), encoding="utf-8")
+    try:
+        page = build(a.workspace, public_teardown=a.public_teardown)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+    out.write_text(page, encoding="utf-8")
     print(f"Results page: {out} ({out.stat().st_size // 1024} KB)")
 
 

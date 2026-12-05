@@ -8,10 +8,10 @@
     {
       "name": "cro",
       "source": "./",
-      "description": "Learn to raise your website's conversion rate with Claude Code: audit your own site, see why visitors leave, get fixes and A/B test ideas sized to your traffic, and run the tests."
+      "description": "A conversion audit engine for Claude Code: crawl a site, find what stops visitors from buying, prove each finding, and get the fix to try first sized to your traffic."
     }
   ],
   "metadata": {
-    "description": "CRO skill pack for Claude Code: audit your own website and improve its conversion rate."
+    "description": "CRO audit skill pack for Claude Code: audit a site and publish one evidence-backed results page."
   }
 }
