@@ -40,7 +40,7 @@ python evals/tools/check.py results
 
 CI (`evals` job) rebuilds every generated file and fails if one differs, checks each answer key against its page, recomputes every committed score from the saved answers, and fails if a with-pack score is below the floor.
 
-`check.py answer-keys` checks all three tiers, exact snippet presence, clean-page regex false positives, and generated grader parity without consulting pack evidence. `check.py fixtures` additionally checks the winner evidence. Scores report `blind_recall` separately from `defect_recall` and `subtle_recall`; quote accuracy includes all tiers. The historical scores below predate the blind tier, so its recall is null until new runs are collected; no blind score floor is claimed yet.
+`check.py answer-keys` checks all three tiers, exact snippet presence, clean-page regex false positives, and generated grader parity without consulting pack evidence. `check.py fixtures` additionally checks the winner evidence. Scores report `blind_recall` separately from `defect_recall` and `subtle_recall`; quote accuracy includes all tiers. The 2026-10-17 scores below predate the blind tier, so their blind recall is null. The 2026-12-05 section covers the blind tier. No blind score floor is claimed yet.
 
 ## Results (2026-10-17, 3 runs per case and arm)
 
@@ -66,3 +66,16 @@ The evidence database grew to 253 tests, so the winner set grew from 19 to 121 t
 | Runs where the pack fired | n/a | 3 of 3 |
 
 Always picking the original page scores 69% on this set (83 of 121 changes lost), so neither arm beats that simple rule yet.
+
+## Blind defect tier (2026-12-05, 5 runs per case and arm)
+
+Three blind sites, 5 runs per site per arm, 15 runs per arm. Claude 2.1.333, 0 eval-file leaks, 0 errors. Scores in `scores/blind-v1.json`, every run's answer in `scores/blind-v1.runs.json`.
+
+| Score | Plain Claude | Stripped 3-skill pack |
+|-------|-------------:|----------------------:|
+| Blind defects found | 100% (15/15) | 100% (15/15) |
+| Quotes really on the page | 98.0% | 96.3% |
+| Average turns per run | 2.0 | 5.0 |
+| Runs where the pack fired | n/a | 15 of 15 |
+
+The honest ceiling: plain Claude already finds every single-page HTML defect on the blind tier, in fewer turns, with slightly higher quote accuracy. Tuning prompt rules on single-page HTML checklists adds no measured gain over plain Claude. The pack earns its place through its deterministic capture, real browser screenshots, Core Web Vitals, network tracking audit, statistical Test Readiness Gate, and leak-checked public teardown pipeline, not through prose review rules.

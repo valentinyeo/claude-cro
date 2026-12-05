@@ -1,0 +1,75 @@
+{
+  "label": "blind-v1",
+  "claude_version": "2.1.333",
+  "started_at": "2026-12-05T20:32:06.064Z",
+  "cost_usd": 9.4246748,
+  "runs": "blind-v1.runs.json",
+  "summary": {
+    "with": {
+      "defect_recall": null,
+      "subtle_recall": null,
+      "blind_recall": 1.0,
+      "quote_accuracy": 0.9631901840490797,
+      "winner_accuracy": null,
+      "runs": 15
+    },
+    "without": {
+      "defect_recall": null,
+      "subtle_recall": null,
+      "blind_recall": 1.0,
+      "quote_accuracy": 0.9803921568627451,
+      "winner_accuracy": null,
+      "runs": 15
+    }
+  },
+  "per_case": {
+    "defects-endlesstesting.ai.blind": {
+      "with": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "without": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "defects-hypertask.ai.blind": {
+      "with": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "without": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "defects-valentinyeo.com.blind": {
+      "with": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "without": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  }
+}
