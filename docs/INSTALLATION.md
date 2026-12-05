@@ -13,12 +13,8 @@
 /plugin install cro --marketplace valentinyeo/claude-cro
 ```
 
-Older Claude Code:
-
-```
-/plugin marketplace add valentinyeo/claude-cro
-/plugin install cro@valentinyeo-cro
-```
+Older Claude Code: add the marketplace with `/plugin marketplace add`, then install
+`cro` from it. The README has the exact commands.
 
 A plugin install ships the skills and agents. The first script run builds the Python env
 from the repo's `requirements.txt`, which takes about a minute.

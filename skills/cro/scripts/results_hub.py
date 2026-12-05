@@ -327,10 +327,8 @@ CLIENT_NAME_HASHES = frozenset({
     "bfb301b26ca5590c4cd741bea37c36d5b4e5fb92dc4880e8c89448bf82b2b94c",
 })
 
-# The owner's own public URLs are allowed; only bare private names count as leaks.
-ALLOWED_URLS = re.compile(
-    r"cal\.com/valentinyeo/teardown|github\.com/valentinyeo/claude-cro|valentinyeo/claude-cro|"
-    r"raw\.githubusercontent\.com/valentinyeo|valentinyeo\.com", re.I)
+
+DATA_URI = re.compile(r"data:[^\"')\s]*", re.I)
 
 
 def name_hash(phrase: str) -> str:
@@ -346,14 +344,19 @@ def _phrases(text, lengths=(1, 2, 3)):
 
 
 def check_public_leaks(html_text: str) -> list:
-    """Every reason this HTML must not be published. Empty list means safe to share."""
+    """Every reason this HTML must not be published. Empty list means safe to share.
+
+    Names match as whole words, so our own public links never trip the scan.
+    """
     leaks = []
+    # Screenshots are embedded as base64 pixels, not text. Dropping them here keeps a long
+    # random string from being mistaken for a name or a path further down.
+    prose = DATA_URI.sub(" ", html_text or "")
     for label, pattern in LEAK_PATTERNS:
-        for match in pattern.finditer(html_text or ""):
+        for match in pattern.finditer(prose):
             leaks.append(f"{label}: {match.group(0)[:80]}")
-    text = ALLOWED_URLS.sub(" ", html_text or "")
     seen = set()
-    for phrase in _phrases(text):
+    for phrase in _phrases(prose):
         if name_hash(phrase) in CLIENT_NAME_HASHES and phrase not in seen:
             seen.add(phrase)
             leaks.append("private client name: a blocked name appears in the page text")

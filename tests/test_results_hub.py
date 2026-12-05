@@ -274,6 +274,10 @@ class PublicTeardownTest(unittest.TestCase):
         with mock.patch.object(rh, "CLIENT_NAME_HASHES", rh.CLIENT_NAME_HASHES | {rh.name_hash("acmeprivate")}):
             self.assertNotEqual(rh.check_public_leaks("<p>Results for acmeprivate.io</p>"), [])
 
+    def test_check_public_leaks_ignores_base64_pixels(self):
+        pixels = "<img src='data:image/png;base64,AAAAlocalhostAA127.0.0.1AA'>"
+        self.assertEqual(rh.check_public_leaks(pixels), [])
+
     def test_check_public_leaks_allows_the_pack_s_own_public_urls(self):
         html = rh.build(self.W, public_teardown=True)
         self.assertEqual(rh.check_public_leaks(html), [])
