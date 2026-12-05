@@ -153,11 +153,9 @@ def prove_networks(fp, proof):
     proof.ok(len(fp.BLOCKED_NETWORKS) >= 18,
              f"the blocked network list shrank to {len(fp.BLOCKED_NETWORKS)} ranges")
     for network in fp.BLOCKED_NETWORKS:
-        probes = {network.network_address, network.network_address + network.num_addresses - 1}
-        if network.version == 4:
-            probes.add(network.broadcast_address)
-            if network.num_addresses > 2:
-                probes.add(network.network_address + network.num_addresses // 2)
+        probes = {network.network_address, network.broadcast_address}
+        if network.num_addresses > 2:
+            probes.add(network.network_address + (network.num_addresses // 2))
         for address in sorted(probes, key=str):
             proof.ok(fp.is_private_ip(str(address)),
                      f"blocked range {network} let {address} through")
