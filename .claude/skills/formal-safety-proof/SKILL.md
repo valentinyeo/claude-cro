@@ -22,7 +22,7 @@ Two invariants, both at a trust boundary, both expensive to get wrong once a pag
   category is refused by the scan and by the builder, and a clean teardown passes carrying
   its three tagged book-a-teardown links.
 
-Sync commit: pending
+Sync commit: 86e02ef
 
 ## Bounds
 
