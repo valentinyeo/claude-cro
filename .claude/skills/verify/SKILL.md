@@ -8,7 +8,7 @@ description: >
   audit or a teardown works.
 ---
 
-# Verify the audit engine
+# Verify the CRO toolkit
 
 Unit tests prove the code runs somewhere. This skill proves the pack works for a person who
 installs it and types `/cro`. Work in a throwaway HOME so nothing touches your real install.
@@ -18,9 +18,11 @@ installs it and types `/cro`. Work in a throwaway HOME so nothing touches your r
 1. `T="$(mktemp -d)"` and export `HOME="$T"`, plus
    `PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"` and `UV_CACHE_DIR="$HOME/.cache/uv"`.
 2. Run `bash install.sh` from the repo root. It must print `Installation Complete` and
-   `3 installed` under Skills.
-3. Check the three skill folders and eight agents landed: `ls "$T/.claude/skills"` and
-   `ls "$T/.claude/agents"`. Expect `cro`, `cro-audit`, `cro-page` and eight `cro-*.md`.
+   `10 installed` under Skills.
+3. Check that the ten skill folders and eight agents landed: `ls "$T/.claude/skills"` and
+   `ls "$T/.claude/agents"`. Expect `cro`, `cro-audit`, `cro-page`, `cro-funnel`,
+   `cro-tracking`, `cro-testing`, `cro-research`, `cro-wireframe`, `cro-build-test`,
+   `cro-benchmark` and eight `cro-*.md` agents.
 
 ## Doctor
 

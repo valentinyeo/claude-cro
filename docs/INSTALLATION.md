@@ -37,14 +37,21 @@ cd claude-cro
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-The installer copies each skill whole, so scripts, references and evidence travel with the
-skill that reads them:
+The installer copies each skill whole, so scripts, references, assets and evidence travel
+with the skill that reads them:
 
 ```
-~/.claude/skills/cro/            router, scripts, references, evidence, Python env
-~/.claude/skills/cro-audit/      full site audit
-~/.claude/skills/cro-page/       single page audit
-~/.claude/agents/cro-*.md        8 agents
+~/.claude/skills/cro/              router, 17 scripts, references, evidence, Python env
+~/.claude/skills/cro-audit/        full site audit
+~/.claude/skills/cro-page/         single page audit
+~/.claude/skills/cro-funnel/       conversion across funnel steps
+~/.claude/skills/cro-tracking/     which pixels and trackers really fire
+~/.claude/skills/cro-testing/      A/B test briefs sized to traffic
+~/.claude/skills/cro-research/     published tests and sources (plus its own references)
+~/.claude/skills/cro-wireframe/    before/after wireframes (plus assets and references)
+~/.claude/skills/cro-build-test/   variant code (plus scripts, assets and references)
+~/.claude/skills/cro-benchmark/    two sites scored on one rubric
+~/.claude/agents/cro-*.md          8 agents
 ```
 
 Then it builds `~/.claude/skills/cro/.venv` from `requirements.txt` and installs Chromium.
@@ -84,7 +91,7 @@ git pull
 ./uninstall.sh
 ```
 
-It removes the router, the two audit skills and the agents, and asks before deleting
+It removes the router, the nine sub-skills and the eight agents, and asks before deleting
 anything. System-wide Python packages are left alone.
 
 ## Cloud sessions
@@ -101,9 +108,12 @@ environment settings, or allow your own site plus `cdn.playwright.dev` and
 ls ~/.claude/skills/cro/SKILL.md
 ls ~/.claude/skills/cro-audit/SKILL.md
 ls ~/.claude/skills/cro-page/SKILL.md
+ls ~/.claude/skills/cro-wireframe/SKILL.md
+ls ~/.claude/skills/cro-build-test/SKILL.md
 ```
 
 If any is missing, run the installer again and restart Claude Code. Skills load at startup.
+The installer prints `Skills: 10 installed` when all ten are in place.
 
 ### `pip not found`
 

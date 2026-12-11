@@ -75,7 +75,7 @@ for p, t in texts.items():
         if not (ROOT / "skills" / "cro" / "scripts" / m.group(1)).exists():
             errors.append(f"{rel}: script {m.group(1)} does not exist in skills/cro/scripts")
 
-for gate in ("cro-audit",):
+for gate in ("cro-audit", "cro-testing", "cro-funnel"):
     if "test_readiness.py" not in (ROOT / "skills" / gate / "SKILL.md").read_text():
         errors.append(f"skills/{gate}/SKILL.md: must run the Test Readiness Gate (test_readiness.py)")
 

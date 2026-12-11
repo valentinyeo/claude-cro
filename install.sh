@@ -2,8 +2,9 @@
 #
 # install.sh — Install Claude CRO skill package
 #
-# Copies the router (with its scripts, references and evidence), the two audit
-# skills and the agents to ~/.claude/, then installs Python dependencies.
+# Copies the router (with its scripts, references and evidence), the nine
+# sub-skills with their own assets, references and scripts, and the agents to
+# ~/.claude/, then installs Python dependencies.
 #
 # Usage:
 #   ./install.sh
@@ -50,12 +51,13 @@ done
 
 echo "Installing Python scripts as executable..."
 SCRIPT_COUNT=0
-for script_file in "${SKILLS_DIR}/cro/scripts/"*.py "${SKILLS_DIR}/cro/scripts/cro-py"; do
+for script_file in "${SKILLS_DIR}/cro/scripts/"*.py; do
     if [ -f "${script_file}" ]; then
         chmod +x "${script_file}"
         SCRIPT_COUNT=$((SCRIPT_COUNT + 1))
     fi
 done
+chmod +x "${SKILLS_DIR}/cro/scripts/cro-py" 2>/dev/null || true
 
 # ── Copy agents ────────────────────────────────────────────────────────
 
