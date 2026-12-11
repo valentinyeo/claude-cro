@@ -20,9 +20,12 @@ echo "exit=$?"
 
 Pass criteria:
 
-- the summary prints `Skills:         3 installed`, `Agents:         8 installed` and a script
-  count of at least 14;
-- the installed list names exactly `cro`, `cro-audit` and `cro-page`;
+- the summary prints `Skills:         10 installed`, `Agents:         8 installed` and a script
+  count of at least 17;
+- the installed list names exactly `cro`, `cro-audit`, `cro-page`, `cro-funnel`, `cro-tracking`,
+  `cro-testing`, `cro-research`, `cro-wireframe`, `cro-build-test` and `cro-benchmark`;
+- `$T/.claude/skills/cro/scripts/analyze_funnel.py`, `render_wireframe.py` and
+  `preview_variant.py` exist, so the restored sub-skills have their scripts;
 - `$T/.claude/skills/cro/evidence/tests` holds the evidence records, so the installed pack can
   answer a "which version wins" question;
 - `$T/.claude/skills/cro/references/test-readiness.md` exists, because the audit reads it before

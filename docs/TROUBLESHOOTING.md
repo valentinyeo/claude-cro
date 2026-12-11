@@ -13,8 +13,11 @@ Solutions to the problems people hit most often.
    ls ~/.claude/skills/cro/SKILL.md
    ls ~/.claude/skills/cro-audit/SKILL.md
    ls ~/.claude/skills/cro-page/SKILL.md
+   ls ~/.claude/skills/cro-wireframe/SKILL.md
+   ls ~/.claude/skills/cro-build-test/SKILL.md
    ```
-   Any missing file means the installer did not finish. Run `./install.sh` again.
+   Any missing file means the installer did not finish. Run `./install.sh` again. It prints
+   `Skills: 10 installed` when all ten are in place.
 
 2. **Restart Claude Code.** Skills load at startup.
 
@@ -40,7 +43,9 @@ Solutions to the problems people hit most often.
    ```
 
 3. **Screenshots are optional.** Every other check works from HTML. The audit marks the
-   visual category as partial when screenshots are unavailable.
+   visual category as partial when screenshots are unavailable. The wireframe, funnel,
+   tracking and build-test steps still need Chromium: they read the rendered page, not the
+   source HTML.
 
 ---
 

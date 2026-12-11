@@ -1,9 +1,9 @@
 #
 # install.ps1 — Install Claude CRO skill package (Windows)
 #
-# Copies the router (with its scripts, references and evidence), the two audit
-# skills and the agents to $env:USERPROFILE\.claude\, then installs Python
-# dependencies.
+# Copies the router (with its scripts, references and evidence), the nine
+# sub-skills with their own assets, references and scripts, and the agents to
+# $env:USERPROFILE\.claude\, then installs Python dependencies.
 #
 # Usage:
 #   .\install.ps1

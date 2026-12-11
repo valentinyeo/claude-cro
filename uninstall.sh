@@ -2,7 +2,9 @@
 #
 # uninstall.sh — Uninstall Claude CRO skill package
 #
-# Removes the CRO router, the audit skills and the agents from ~/.claude/
+# Removes the CRO router, all nine sub-skills beside it (cro-audit, cro-page,
+# cro-funnel, cro-tracking, cro-testing, cro-research, cro-wireframe,
+# cro-build-test, cro-benchmark) and the eight agents from ~/.claude/.
 #
 # Usage:
 #   ./uninstall.sh
@@ -70,20 +72,24 @@ echo ""
 echo "Removing..."
 
 REMOVED_COUNT=0
+SKILL_FOLDERS=0
 
 # Remove main orchestrator directory
 if [ -d "${SKILLS_DIR}/cro" ]; then
     rm -rf "${SKILLS_DIR}/cro"
     echo "  Removed: ${SKILLS_DIR}/cro/"
     REMOVED_COUNT=$((REMOVED_COUNT + 1))
+    SKILL_FOLDERS=$((SKILL_FOLDERS + 1))
 fi
 
-# Remove the audit skill directories
+# Remove the sub-skill directories, each with its own scripts, assets and
+# references
 for dir in "${SKILLS_DIR}/cro-"*/; do
     if [ -d "${dir}" ]; then
         rm -rf "${dir}"
         echo "  Removed: ${dir}"
         REMOVED_COUNT=$((REMOVED_COUNT + 1))
+        SKILL_FOLDERS=$((SKILL_FOLDERS + 1))
     fi
 done
 
@@ -104,6 +110,7 @@ echo "  Uninstall Complete"
 echo "========================================"
 echo ""
 echo "  Items removed: ${REMOVED_COUNT}"
+echo "  Skills removed: ${SKILL_FOLDERS}"
 echo ""
 echo "  Note: the Python env and packages (requests, beautifulsoup4, lxml, playwright)"
 echo "  went with the router folder. System-wide packages were NOT uninstalled."

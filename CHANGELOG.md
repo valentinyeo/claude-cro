@@ -5,7 +5,47 @@ All notable changes to Claude CRO will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.0] - 2026-02-05
+## [3.0.0] - 2026-12-11
+
+### Added
+- Seven tool-backed sub-skills restored and rebuilt: `cro-funnel`, `cro-tracking`,
+  `cro-testing`, `cro-research`, `cro-wireframe`, `cro-build-test`, `cro-benchmark`.
+  Ten skills in total, each one backed by a script, a test or a data set.
+- Three deterministic scripts back in the router: `analyze_funnel.py` (funnel friction
+  and navigation leaks between steps), `render_wireframe.py` (390px and 1440px
+  before/after wireframes with annotation markers) and `preview_variant.py` (a variant
+  run against the live DOM, control and variant screenshots).
+- Sub-skill unit tests run in CI on Linux, macOS and Windows, with Chromium installed
+  for the render tests.
+- `assets/hero.svg` and `assets/workflow.svg`: the pipeline and the three-stage
+  workflow, drawn as self-contained vector cards that read on light and dark themes.
+- Three user-driving verify guides: funnel and tracking, research and testing,
+  wireframe and build-test.
+
+### Changed
+- `skills/cro/SKILL.md` routes all ten skills plus `results`, `readiness` and `doctor`,
+  grouped by workflow stage, and lists every one of the 17 scripts.
+- `install.sh`, `install.ps1` and `uninstall.sh` copy and remove all ten skill folders
+  with their own scripts, assets and references.
+- README rewritten around the pipeline, the three-minute quick start, the twelve
+  commands and the eval evidence. The honest eval ceiling is stated up front.
+- Sub-skills point at `evidence/CATALOG.md` for published tests. The `proven-tests-*.md`
+  idea lists stay removed.
+
+### Kept
+- `results_hub.py --public-teardown`: strips run-folder links, adds three tagged
+  book-a-teardown lines, and refuses to write a page that leaks an internal URL, a local
+  path, a private address, a raw file link or a blocked client name.
+- `scripts/formal_safety_proof.py`: 143 checks over the SSRF boundary and the public
+  teardown leak scan, with `--self-test-mutation` to prove the proof can fail.
+- The `verify` and `formal-safety-proof` skills, both checked in CI.
+- The 253-record evidence database remains the only source of published test results.
+
+### Removed
+- Nothing more. The ten prose and agency skills cut in the audit rebuild stay cut:
+  copy, ux, forms, trust, ecommerce, plan, slides, program, synthetic, message-test.
+
+## [3.0.0-audit] - 2026-02-05
 
 ### Changed
 - The pack is now an audit engine for product and growth teams: 3 skills instead of 20

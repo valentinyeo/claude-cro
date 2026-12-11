@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-labelledby="t d">
+  <title id="t">Claude CRO v3 pipeline</title>
+  <desc id="d">Five steps: crawl and capture in a real browser, test readiness gate, 8-agent audit with a skeptic, wireframe and variant code, leak-checked results page. Ten tool-backed skills, 8 agents, 253 real A/B tests, 143 formal safety checks.</desc>
+
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111820"/>
+      <stop offset="1" stop-color="#0d1218"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2ea043"/>
+      <stop offset="0.5" stop-color="#58a6ff"/>
+      <stop offset="1" stop-color="#bc8cff"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#1b2430" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="400" rx="16" fill="#0a0e13"/>
+  <rect width="1200" height="400" rx="16" fill="url(#grid)" opacity="0.55"/>
+  <rect x="0.5" y="0.5" width="1199" height="399" rx="16" fill="none" stroke="#232d3b"/>
+
+  <text x="40" y="62" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="27" font-weight="700" fill="#eef3f8" letter-spacing="-0.3">Claude CRO <tspan fill="#2ea043">v3</tspan></text>
+  <text x="40" y="88" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" fill="#8b98a8">One CRO pipeline, from a real browser crawl to a checked public results page.</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8b98a8">
+    <rect x="836" y="38" width="150" height="26" rx="13" fill="#121a23" stroke="#25303d"/>
+    <text x="911" y="55" text-anchor="middle">10 skills</text>
+    <rect x="996" y="38" width="164" height="26" rx="13" fill="#121a23" stroke="#25303d"/>
+    <text x="1078" y="55" text-anchor="middle">253 A/B tests</text>
+  </g>
+
+  <rect x="36" y="108" width="1128" height="2" rx="1" fill="url(#edge)" opacity="0.7"/>
+
+  <!-- step 1 -->
+  <g>
+    <rect x="32" y="140" width="208" height="158" rx="12" fill="url(#card)" stroke="#25303d"/>
+    <circle cx="60" cy="170" r="14" fill="#0f2a16" stroke="#2ea043"/>
+    <text x="60" y="175" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#3fb950">1</text>
+    <text x="56" y="212" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#e6edf3">
+      <tspan x="56" dy="0">Crawl &amp; Capture</tspan>
+      <tspan x="56" dy="18">Real Browser</tspan>
+    </text>
+    <text x="56" y="258" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b98a8">
+      <tspan x="56" dy="0">Chromium renders the page,</tspan>
+      <tspan x="56" dy="15">screenshots and HTML kept</tspan>
+    </text>
+  </g>
+  <path d="M251 214l7 5.5-7 5.5" fill="none" stroke="#2ea043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+
+  <!-- step 2 -->
+  <g>
+    <rect x="268" y="140" width="208" height="158" rx="12" fill="url(#card)" stroke="#25303d"/>
+    <circle cx="296" cy="170" r="14" fill="#0f2a16" stroke="#2ea043"/>
+    <text x="296" y="175" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#3fb950">2</text>
+    <text x="292" y="212" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#e6edf3">
+      <tspan x="292" dy="0">Test Readiness Gate</tspan>
+      <tspan x="292" dy="18">Traffic Math</tspan>
+    </text>
+    <text x="292" y="258" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b98a8">
+      <tspan x="292" dy="0">MDE and sample size decide</tspan>
+      <tspan x="292" dy="15">test or research, before work</tspan>
+    </text>
+  </g>
+  <path d="M487 214l7 5.5-7 5.5" fill="none" stroke="#2ea043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+
+  <!-- step 3 -->
+  <g>
+    <rect x="504" y="140" width="208" height="158" rx="12" fill="url(#card)" stroke="#25303d"/>
+    <circle cx="532" cy="170" r="14" fill="#0f1d2e" stroke="#58a6ff"/>
+    <text x="532" y="175" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#79c0ff">3</text>
+    <text x="528" y="212" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#e6edf3">
+      <tspan x="528" dy="0">8-Agent Audit</tspan>
+      <tspan x="528" dy="18">+ Skeptic</tspan>
+    </text>
+    <text x="528" y="258" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b98a8">
+      <tspan x="528" dy="0">Every finding proved, or cut</tspan>
+      <tspan x="528" dy="15">before it reaches the plan</tspan>
+    </text>
+  </g>
+  <path d="M723 214l7 5.5-7 5.5" fill="none" stroke="#58a6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+
+  <!-- step 4 -->
+  <g>
+    <rect x="740" y="140" width="208" height="158" rx="12" fill="url(#card)" stroke="#25303d"/>
+    <circle cx="768" cy="170" r="14" fill="#1c1630" stroke="#bc8cff"/>
+    <text x="768" y="175" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#d2a8ff">4</text>
+    <text x="764" y="212" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#e6edf3">
+      <tspan x="764" dy="0">Wireframe &amp;</tspan>
+      <tspan x="764" dy="18">Variant Code</tspan>
+    </text>
+    <text x="764" y="258" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b98a8">
+      <tspan x="764" dy="0">Annotated before and after,</tspan>
+      <tspan x="764" dy="15">previewed on the live DOM</tspan>
+    </text>
+  </g>
+  <path d="M959 214l7 5.5-7 5.5" fill="none" stroke="#bc8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+
+  <!-- step 5 -->
+  <g>
+    <rect x="976" y="140" width="192" height="158" rx="12" fill="url(#card)" stroke="#25303d"/>
+    <circle cx="1004" cy="170" r="14" fill="#1c1630" stroke="#bc8cff"/>
+    <text x="1004" y="175" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#d2a8ff">5</text>
+    <text x="1000" y="212" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#e6edf3">
+      <tspan x="1000" dy="0">Leak-Checked</tspan>
+      <tspan x="1000" dy="18">Results Page</tspan>
+    </text>
+    <text x="1000" y="258" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b98a8">
+      <tspan x="1000" dy="0">Public teardown scan</tspan>
+      <tspan x="1000" dy="15">fails closed, never leaks</tspan>
+    </text>
+  </g>
+
+  <rect x="36" y="326" width="1128" height="1" fill="#1e2733"/>
+
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#9aa7b6">
+    <text x="36" y="360"><tspan font-weight="700" fill="#e6edf3">10</tspan> tool-backed skills</text>
+    <text x="336" y="360"><tspan font-weight="700" fill="#e6edf3">8</tspan> audit agents</text>
+    <text x="608" y="360"><tspan font-weight="700" fill="#e6edf3">253</tspan> real A/B tests</text>
+    <text x="900" y="360"><tspan font-weight="700" fill="#e6edf3">143</tspan> formal safety checks</text>
+  </g>
+</svg>

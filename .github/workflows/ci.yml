@@ -3,6 +3,7 @@ on: [push, pull_request]
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -15,7 +16,18 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python tests/lint_skills.py
       - run: python -m unittest discover -s tests -p "test_*.py" -v
-      - run: python -m compileall -q skills/cro/scripts scripts
+      - name: Install Chromium for the render tests
+        if: runner.os == 'Linux'
+        run: python -m playwright install --with-deps chromium
+      - name: Install Chromium for the render tests
+        if: runner.os != 'Linux'
+        run: python -m playwright install chromium
+      - name: Sub-skill unit tests (offline, local fixtures only)
+        run: |
+          python -m unittest discover -s skills/cro-research/tests -p "test_*.py" -v
+          python -m unittest discover -s skills/cro-wireframe/tests -p "test_*.py" -v
+          python -m unittest discover -s skills/cro-build-test/tests -p "test_*.py" -v
+      - run: python -m compileall -q skills/cro/scripts scripts skills/cro-build-test/scripts
       - name: Formal safety proof (SSRF boundary and public teardown)
         run: python scripts/formal_safety_proof.py
       - name: Formal safety proof catches an injected break

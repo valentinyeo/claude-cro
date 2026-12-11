@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-labelledby="t d">
+  <title id="t">Claude CRO v3 workflow</title>
+  <desc id="d">Three stages. Diagnose: audit, page, funnel, tracking, benchmark. Decide: readiness, test, research. Build and ship: wireframe, build-test, results. The Test Readiness Gate splits low-traffic sites to research and direct fixes from high-traffic sites to powered A/B tests.</desc>
+
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111820"/>
+      <stop offset="1" stop-color="#0d1218"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2ea043"/>
+      <stop offset="0.5" stop-color="#58a6ff"/>
+      <stop offset="1" stop-color="#bc8cff"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="360" rx="16" fill="#0a0e13"/>
+  <rect x="0.5" y="0.5" width="1199" height="359" rx="16" fill="none" stroke="#232d3b"/>
+
+  <text x="32" y="34" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#8b98a8">The CRO workflow, three stages, twelve commands</text>
+
+  <!-- stage 1 -->
+  <g>
+    <rect x="32" y="48" width="365" height="190" rx="12" fill="url(#card)" stroke="#25303d"/>
+    <rect x="32" y="48" width="365" height="3" rx="1.5" fill="#2ea043"/>
+    <text x="56" y="82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#3fb950" letter-spacing="1.2">1. DIAGNOSE</text>
+    <text x="56" y="104" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b98a8">Find what loses visitors, with the page as evidence.</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">
+      <circle cx="61" cy="117" r="2.5" fill="#2ea043"/><text x="74" y="122" fill="#dbe4ee">/cro audit</text>
+      <circle cx="61" cy="141" r="2.5" fill="#2ea043"/><text x="74" y="146" fill="#dbe4ee">/cro page</text>
+      <circle cx="61" cy="165" r="2.5" fill="#2ea043"/><text x="74" y="170" fill="#dbe4ee">/cro funnel</text>
+      <circle cx="61" cy="189" r="2.5" fill="#2ea043"/><text x="74" y="194" fill="#dbe4ee">/cro tracking</text>
+      <circle cx="61" cy="213" r="2.5" fill="#2ea043"/><text x="74" y="218" fill="#dbe4ee">/cro benchmark</text>
+    </g>
+  </g>
+  <path d="M404 134l7 6.5-7 6.5" fill="none" stroke="#2ea043" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+
+  <!-- stage 2 -->
+  <g>
+    <rect x="417" y="48" width="365" height="190" rx="12" fill="url(#card)" stroke="#25303d"/>
+    <rect x="417" y="48" width="365" height="3" rx="1.5" fill="#58a6ff"/>
+    <text x="441" y="82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#79c0ff" letter-spacing="1.2">2. DECIDE</text>
+    <text x="441" y="104" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b98a8">Size the fix against the traffic you actually have.</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">
+      <circle cx="446" cy="125" r="2.5" fill="#58a6ff"/><text x="459" y="130" fill="#dbe4ee">/cro readiness</text>
+      <circle cx="446" cy="150" r="2.5" fill="#58a6ff"/><text x="459" y="155" fill="#dbe4ee">/cro test</text>
+      <circle cx="446" cy="175" r="2.5" fill="#58a6ff"/><text x="459" y="180" fill="#dbe4ee">/cro research</text>
+    </g>
+    <text x="441" y="205" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6e7d8d">
+      <tspan x="441" dy="0">253 published tests searched</tspan>
+      <tspan x="441" dy="14">before a change is proposed</tspan>
+    </text>
+  </g>
+  <path d="M789 134l7 6.5-7 6.5" fill="none" stroke="#58a6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+
+  <!-- stage 3 -->
+  <g>
+    <rect x="802" y="48" width="365" height="190" rx="12" fill="url(#card)" stroke="#25303d"/>
+    <rect x="802" y="48" width="365" height="3" rx="1.5" fill="#bc8cff"/>
+    <text x="826" y="82" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#d2a8ff" letter-spacing="1.2">3. BUILD &amp; SHIP</text>
+    <text x="826" y="104" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b98a8">Wireframe, deployable variant, checked results page.</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">
+      <circle cx="831" cy="125" r="2.5" fill="#bc8cff"/><text x="844" y="130" fill="#dbe4ee">/cro wireframe</text>
+      <circle cx="831" cy="150" r="2.5" fill="#bc8cff"/><text x="844" y="155" fill="#dbe4ee">/cro build-test</text>
+      <circle cx="831" cy="175" r="2.5" fill="#bc8cff"/><text x="844" y="180" fill="#dbe4ee">/cro results</text>
+    </g>
+    <text x="826" y="205" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6e7d8d">
+      <tspan x="826" dy="0">Public teardown scans the</tspan>
+      <tspan x="826" dy="14">finished page and fails closed</tspan>
+    </text>
+  </g>
+
+  <!-- readiness gate band -->
+  <g>
+    <rect x="32" y="248" width="1135" height="88" rx="12" fill="#0d1218" stroke="#25303d"/>
+    <rect x="32" y="248" width="1135" height="88" rx="12" fill="none" stroke="url(#edge)" opacity="0.35"/>
+    <text x="56" y="278" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b98a8" letter-spacing="1.2">TEST READINESS GATE</text>
+    <text x="56" y="300" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#dbe4ee">Monthly conversions and CVR in, method out.</text>
+    <text x="56" y="320" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#6e7d8d">Roughly 100 conversions per variant before a test can mean anything.</text>
+
+    <path d="M470 292h34" stroke="#2ea043" stroke-width="1.5"/>
+    <path d="M498 287l7 5-7 5" fill="none" stroke="#2ea043" stroke-width="1.5"/>
+    <text x="520" y="278" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b98a8" letter-spacing="1">LOW TRAFFIC</text>
+    <text x="520" y="298" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#e6edf3">Research and direct fixes</text>
+    <text x="520" y="317" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b98a8">No test backlog the site cannot finish.</text>
+
+    <path d="M870 292h34" stroke="#58a6ff" stroke-width="1.5"/>
+    <path d="M898 287l7 5-7 5" fill="none" stroke="#58a6ff" stroke-width="1.5"/>
+    <text x="920" y="278" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b98a8" letter-spacing="1">HIGH TRAFFIC</text>
+    <text x="920" y="298" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#e6edf3">Powered A/B tests</text>
+    <text x="920" y="317" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b98a8">Sample size and duration named up front.</text>
+  </g>
+</svg>

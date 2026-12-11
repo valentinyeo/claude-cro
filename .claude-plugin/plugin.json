@@ -1,7 +1,7 @@
 {
   "name": "cro",
   "version": "3.0.0",
-  "description": "A conversion audit engine for Claude Code: crawl a site, find what stops visitors from buying, prove each finding, and get the fix to try first sized to your traffic.",
+  "description": "A CRO toolkit for Claude Code: crawl a site in a real browser, find what stops visitors from buying, prove each finding, size the test to your traffic, and ship the wireframe and the variant code.",
   "author": {
     "name": "Valentin Yeo",
     "url": "https://valentinyeo.com"
@@ -11,7 +11,14 @@
   "skills": [
     "./skills/cro",
     "./skills/cro-audit",
-    "./skills/cro-page"
+    "./skills/cro-page",
+    "./skills/cro-funnel",
+    "./skills/cro-tracking",
+    "./skills/cro-testing",
+    "./skills/cro-research",
+    "./skills/cro-wireframe",
+    "./skills/cro-build-test",
+    "./skills/cro-benchmark"
   ],
   "repository": "https://github.com/valentinyeo/claude-cro",
   "keywords": [

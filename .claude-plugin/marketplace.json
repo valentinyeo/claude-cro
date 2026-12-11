@@ -8,10 +8,10 @@
     {
       "name": "cro",
       "source": "./",
-      "description": "A conversion audit engine for Claude Code: crawl a site, find what stops visitors from buying, prove each finding, and get the fix to try first sized to your traffic."
+      "description": "A CRO toolkit for Claude Code: crawl a site in a real browser, find what stops visitors from buying, prove each finding, size the test to your traffic, and ship the wireframe and the variant code."
     }
   ],
   "metadata": {
-    "description": "CRO audit skill pack for Claude Code: audit a site and publish one evidence-backed results page."
+    "description": "Open-source CRO toolkit for Claude Code: 10 tool-backed skills, 8 audit agents, 253 source-linked A/B tests, statistical test sizing, wireframes and variant code."
   }
 }
