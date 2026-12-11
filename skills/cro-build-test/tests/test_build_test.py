@@ -95,6 +95,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(preview_variant.read_manifest((bundle / "variant.js").read_text())["selectors"],
                          [{"selector": "#cta", "count": 1}])
 
+    @unittest.skipIf(os.name == "nt", "cro-py is a POSIX shell wrapper")
     def test_wrapper_renders_sibling_script(self):
         spec_path, readiness_path = self.root / "spec.json", self.root / "readiness.json"
         spec_path.write_text(json.dumps(self.spec))

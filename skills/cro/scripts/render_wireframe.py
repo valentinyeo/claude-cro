@@ -16,7 +16,8 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import sys
-from urllib.parse import unquote, urlparse
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # noqa: E401,E702
 from netenv import dns_unavailable_but_proxied, launch_chromium  # noqa: E402,F401
 
@@ -151,7 +152,7 @@ def render_wireframes(source, output, after=None, annotations_path=None):
                         if parsed.scheme == "data":
                             route.continue_()
                         elif parsed.scheme == "file" and not parsed.netloc:
-                            asset = Path(unquote(parsed.path)).resolve()
+                            asset = Path(url2pathname(parsed.path)).resolve()
                             if asset.is_relative_to(path.parent) and asset.is_file():
                                 route.continue_()
                             else:
